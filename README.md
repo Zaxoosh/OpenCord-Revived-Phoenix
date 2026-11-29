@@ -1,0 +1,47 @@
+<div align="center">
+  <img src="./assets/opencord-symbol-dark.svg" width="96" height="96" alt="OpenCord symbol">
+  <h1>OpenCord Revived · Phoenix Edition</h1>
+  <p>OpenCord plugins on Discord’s native Rust desktop client.</p>
+  <p><strong><a href="https://github.com/Zaxoosh/OpenCord-Revived-Phoenix/releases/download/v0.1.0/OpenCord-Revived-Phoenix-Setup-x64.exe">Download for Windows x64</a></strong> · <a href="https://github.com/Zaxoosh/OpenCord-Revived-Phoenix/releases/tag/v0.1.0">Release notes and checksum</a></p>
+</div>
+
+Phoenix Edition is the new native track for OpenCord Revived. It runs on Discord Phoenix through [Sunbird](https://github.com/sunbird-tools/sunbird) and brings OpenCord features into the client through Sunbird’s plugin API. The first Windows preview includes three ports, and we’re actively working through the legacy plugin catalog.
+
+## Faster startup and a smaller memory footprint
+
+Discord’s own desktop demo shows the Rust client opening in under a second, compared with roughly five to six seconds for its Electron client. Startup can vary with the build, machine, and enabled plugins. [Watch Discord’s Project Phoenix demo](https://www.youtube.com/watch?v=zgdPbgWaobQ).
+
+In our Windows preview spot check, **Phoenix used about 79% less private memory** while the clients were idle.
+
+| Windows desktop client | Median private memory | Client processes |
+| --- | ---: | ---: |
+| Legacy Electron installation | 1,687 MiB | 6 |
+| OpenCord Revived Phoenix preview | 349 MiB | 1 |
+
+The memory figures come from five paired samples on one Windows 11 PC with different plugin sets. [See the measurements and method](./PERFORMANCE.md).
+
+## Install the Windows preview
+
+1. Install **Discord Phoenix** and **Sunbird** for Windows x64 using the [Sunbird setup guide](https://sunbird.tools/).
+2. Download **OpenCord-Revived-Phoenix-Setup-x64.exe** from the [v0.1.0 preview release](https://github.com/Zaxoosh/OpenCord-Revived-Phoenix/releases/tag/v0.1.0) and open it from File Explorer. The preview EXE is unsigned. Its SHA-256 is listed with the release assets.
+3. Quit Discord Phoenix if it’s already running, then open **OpenCord Revived (Phoenix)** from Start. Manage the ports in **User Settings → Sunbird → Plugins**.
+
+The installer adds the OpenCord bundles and a per-user Start menu shortcut. The shortcut opens Discord Phoenix through your Sunbird installation. Phoenix is an alpha, and Discord updates can temporarily affect compatibility.
+
+## Plugins we’re porting
+
+| Available in this preview | Where to use it |
+| --- | --- |
+| **CopyUserURLs** | Choose **Copy Author Profile Link** in a message’s menu. |
+| **CopyStickerLinks** | Choose **Copy Sticker Link** in the menu of a message with a sticker. |
+| **SendTimestamps** | Run `/oc-timestamp now R` or `/oc-timestamp 2026-12-01 18:30 F` to copy timestamp markup. Times are local. |
+
+Clear URLs, No Reply Mention, Silent Typing, Message Latency, No Blocked Messages, Member Count, and Platform Indicators already have equivalents in Sunbird’s plugin catalog. We’re porting more of the legacy collection as Phoenix exposes the APIs they need. [Request a plugin port or report a bug](https://github.com/Zaxoosh/OpenCord-Revived-Phoenix/issues).
+
+Existing Electron plugins and settings require individual migration. If you rely on plugins still awaiting a port, [the legacy OpenCord Revived repository](https://github.com/Zaxoosh/OpenCord-Revived) has the Electron edition.
+
+## Build from source
+
+Run `.\installer\build.ps1` on Windows x64. The script uses the Windows .NET Framework C# compiler and writes the installer and its SHA-256 sidecar to `dist/`. Each file in `plugins/` can also be installed individually through Sunbird’s **Install from File** action.
+
+OpenCord Revived for Phoenix is community maintained, based on [OpenCord Revived](https://github.com/Zaxoosh/OpenCord-Revived), and distributed under [GPL-3.0-or-later](./LICENSE). Sunbird is a separate upstream project licensed under [EUPL-1.2](https://github.com/sunbird-tools/sunbird/blob/main/LICENSE).
