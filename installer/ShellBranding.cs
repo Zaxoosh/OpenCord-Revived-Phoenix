@@ -136,7 +136,7 @@ internal static class ShellBranding
         return false;
     }
 
-    private static IntPtr FindWindow()
+    internal static IntPtr FindWindow()
     {
         IntPtr window = IntPtr.Zero;
         foreach (Process process in FindPhoenix())
@@ -205,5 +205,6 @@ internal static class ShellBranding
 
         if (IsIconic(window)) ShowWindowAsync(window, 9);
         SetForegroundWindow(window);
+        JumpToLatest.Start(window);
     }
 }
