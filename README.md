@@ -38,6 +38,8 @@ Setup uses the current Windows profile and can also refresh an existing installa
 
 Development builds add **Jump to Latest**, inspired by the legacy **JumpTo** plugin. Open Discord through the **OpenCord Revived (Phoenix)** Start shortcut. When a text channel opens, the Windows launcher moves its message list to the newest messages. Turn it off under **User Settings → Sunbird → Plugins**. You can still scroll back normally after a channel opens.
 
+Development builds also add **Pinned Friends**, inspired by [MathDuck’s PinFriends](https://github.com/MathDuck/PinFriends). Press **Ctrl+Alt+P** or choose **Open Pinned Friends** in the plugin’s settings. Add existing Discord friends, then open or copy their profile links from the pinned panel. Your pins are saved locally for each account.
+
 Clear URLs, No Reply Mention, Silent Typing, Message Latency, No Blocked Messages, Member Count, and Platform Indicators already have equivalents in Sunbird’s plugin catalog. We’re porting more of the legacy collection as Phoenix exposes the APIs they need. [Request a plugin port or report a bug](https://github.com/Zaxoosh/OpenCord-Revived-Phoenix/issues).
 
 Existing Electron plugins and settings require individual migration. If you rely on plugins still awaiting a port, [the legacy OpenCord Revived repository](https://github.com/Zaxoosh/OpenCord-Revived) has the Electron edition.
