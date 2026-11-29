@@ -40,6 +40,8 @@ Development builds add **Jump to Latest**, inspired by the legacy **JumpTo** plu
 
 Development builds also add **Pinned Friends**, inspired by [MathDuck’s PinFriends](https://github.com/MathDuck/PinFriends). Press **Ctrl+Alt+P** or choose **Open Pinned Friends** in the plugin’s settings. Add existing Discord friends, then open or copy their profile links from the pinned panel. Your pins are saved locally for each account.
 
+In the plugin’s settings, enter a name in **Search friends** and choose **Find friends to pin** or **Find pinned friends**. The local **/oc-friends** command also searches friends you can pin. To pin someone from chat, right-click one of their messages and choose **Pin Author to Pinned Friends**. Phoenix currently exposes this action in the message menu.
+
 Clear URLs, No Reply Mention, Silent Typing, Message Latency, No Blocked Messages, Member Count, and Platform Indicators already have equivalents in Sunbird’s plugin catalog. We’re porting more of the legacy collection as Phoenix exposes the APIs they need. [Request a plugin port or report a bug](https://github.com/Zaxoosh/OpenCord-Revived-Phoenix/issues).
 
 Existing Electron plugins and settings require individual migration. If you rely on plugins still awaiting a port, [the legacy OpenCord Revived repository](https://github.com/Zaxoosh/OpenCord-Revived) has the Electron edition.
