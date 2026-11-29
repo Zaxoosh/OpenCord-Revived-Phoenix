@@ -2,6 +2,10 @@
   <img src="./assets/phoenix-mark.svg" width="104" height="104" alt="OpenCord Phoenix logo">
   <h1>OpenCord Revived · Phoenix Edition</h1>
   <p>OpenCord plugins on Discord’s native Rust desktop client.</p>
+  <p>
+    <a href="https://github.com/Zaxoosh/OpenCord-Revived-Phoenix/stargazers"><img src="https://img.shields.io/github/stars/Zaxoosh/OpenCord-Revived-Phoenix?style=flat&amp;color=ffb07c" alt="GitHub stars"></a>
+    <a href="https://github.com/Zaxoosh/OpenCord-Revived-Phoenix/releases"><img src="https://img.shields.io/github/downloads-pre/Zaxoosh/OpenCord-Revived-Phoenix/latest/OpenCord-Revived-Phoenix-Setup-x64.exe?displayAssetName=false&amp;label=latest%20installer%20downloads&amp;color=ff895c" alt="Latest Windows installer downloads"></a>
+  </p>
   <p><strong><a href="https://github.com/Zaxoosh/OpenCord-Revived-Phoenix/releases/download/v0.2.0/OpenCord-Revived-Phoenix-Setup-x64.exe">Download for Windows x64</a></strong> · <a href="https://github.com/Zaxoosh/OpenCord-Revived-Phoenix/releases/tag/v0.2.0">Release notes and checksum</a></p>
 </div>
 
