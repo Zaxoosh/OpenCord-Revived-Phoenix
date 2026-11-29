@@ -14,9 +14,12 @@ if ($plugins.Count -eq 0) { throw 'The OpenCord plugin files are missing.' }
 
 $compilerArgs = @(
     '/nologo', '/target:winexe', '/platform:x64', '/optimize+', '/warnaserror+'
-    '/reference:System.Windows.Forms.dll', '/reference:Microsoft.CSharp.dll'
-    "/win32manifest:$PSScriptRoot\app.manifest", "/win32icon:$root\assets\opencord-symbol-dark.ico"
-    "/out:$setup", "$PSScriptRoot\Setup.cs"
+    '/reference:System.Windows.Forms.dll', '/reference:System.Drawing.dll', '/reference:Microsoft.CSharp.dll'
+    '/reference:System.Net.Http.dll'
+    "/win32manifest:$PSScriptRoot\app.manifest", "/win32icon:$root\assets\phoenix-taskbar.ico"
+    "/resource:$root\assets\phoenix-taskbar.ico,OpenCord.Brand.phoenix-taskbar.ico"
+    "/resource:$root\assets\phoenix-mark.png,OpenCord.Brand.phoenix-mark.png"
+    "/out:$setup", "$PSScriptRoot\Setup.cs", "$PSScriptRoot\Bootstrap.cs", "$PSScriptRoot\ShellBranding.cs"
 )
 foreach ($plugin in $plugins) {
     $compilerArgs += "/resource:$($plugin.FullName),OpenCord.Plugins.$($plugin.Name)"

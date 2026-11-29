@@ -5,32 +5,31 @@
  */
 
 using System;
-using System.Diagnostics;
+using System.Drawing;
 using System.IO;
-using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("OpenCord Revived (Phoenix) Setup")]
 [assembly: AssemblyProduct("OpenCord Revived (Phoenix)")]
-[assembly: AssemblyDescription("Installs the OpenCord Revived Phoenix plugin pack")]
-[assembly: AssemblyVersion("0.1.0.0")]
-[assembly: AssemblyFileVersion("0.1.0.0")]
+[assembly: AssemblyDescription("All-in-one Windows installer for OpenCord Revived Phoenix")]
+[assembly: AssemblyVersion("0.2.0.0")]
+[assembly: AssemblyFileVersion("0.2.0.0")]
 
 internal static class Setup
 {
-    private const string Title = "OpenCord Revived (Phoenix)";
-    private const string PrerequisitesUrl = "https://sunbird.tools/";
-
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
     private static extern int GetCurrentPackageFullName(ref uint length, StringBuilder name);
 
     [STAThread]
     private static int Main(string[] args)
     {
-        bool quiet = args.Length == 1 && args[0].Equals("--quiet", StringComparison.OrdinalIgnoreCase);
+        string mode = args.Length == 1 ? args[0] : "";
+        bool quiet = mode == "--quiet" || mode == "--launch-quiet";
+        bool launch = mode == "--launch" || mode == "--launch-quiet";
         if (!quiet) Application.EnableVisualStyles();
 
         try
@@ -39,103 +38,144 @@ internal static class Setup
             const int noPackage = 15700;
             if (GetCurrentPackageFullName(ref packageNameLength, null) != noPackage)
             {
-                if (!quiet) Show("Open this installer from File Explorer so it can install into your Windows profile.", MessageBoxIcon.Warning);
+                if (!quiet) ShowError("Open this file from File Explorer so it can access your Windows profile.");
                 return 2;
             }
 
-            string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            string phoenix = Path.Combine(local, "DiscordPhoenix", "app", "Discord.exe");
-            string launcher = Path.Combine(local, "Sunbird", "sunbird.exe");
-            if (!File.Exists(phoenix) || !File.Exists(launcher))
+            if (launch)
             {
-                if (!quiet && MessageBox.Show(
-                    "Install Discord Phoenix and Sunbird first. Open the Windows setup instructions?",
-                    Title, MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
-                {
-                    Process.Start(new ProcessStartInfo(PrerequisitesUrl) { UseShellExecute = true });
-                }
-                return 2;
+                ShellBranding.Launch();
+                return 0;
             }
-
-            if (!quiet && MessageBox.Show(
-                "Install the OpenCord Revived plugins and add a Start menu shortcut for Discord Phoenix?",
-                Title, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK)
+            if (quiet)
             {
+                Bootstrap.Install((label, percent) => { });
                 return 0;
             }
 
-            string plugins = Path.Combine(local, "DiscordPhoenix", "sunbird", "plugins");
-            int count = InstallPlugins(plugins);
-            CreateShortcut(Environment.GetFolderPath(Environment.SpecialFolder.Programs), launcher, phoenix);
-            if (!quiet) Show(
-                String.Format("Installed {0} OpenCord plugins. If Discord Phoenix is open, quit it completely, then open OpenCord Revived (Phoenix) from Start.", count),
-                MessageBoxIcon.Information);
-            return 0;
+            using (var window = new SetupWindow())
+            {
+                Application.Run(window);
+                return window.ExitCode;
+            }
         }
         catch (Exception error)
         {
-            if (!quiet) Show(error.Message, MessageBoxIcon.Error);
+            if (!quiet) ShowError(error.Message);
             return 1;
         }
     }
 
-    internal static int InstallPlugins(string directory)
+    internal static void ShowError(string message)
     {
-        const string prefix = "OpenCord.Plugins.";
-        Assembly assembly = Assembly.GetExecutingAssembly();
-        string[] resources = assembly.GetManifestResourceNames()
-            .Where(name => name.StartsWith(prefix, StringComparison.Ordinal))
-            .OrderBy(name => name, StringComparer.Ordinal)
-            .ToArray();
+        MessageBox.Show(message, Bootstrap.Title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+    }
+}
 
-        if (resources.Length == 0) throw new InvalidOperationException("The installer contains no plugin files.");
-        Directory.CreateDirectory(directory);
-        foreach (string resource in resources)
+internal sealed class SetupWindow : Form
+{
+    private readonly Label state;
+    private readonly ProgressBar progress;
+    private readonly Button install;
+    private bool busy;
+    private bool installed;
+    internal int ExitCode { get; private set; }
+
+    internal SetupWindow()
+    {
+        Text = "OpenCord Revived Phoenix Setup";
+        ClientSize = new Size(560, 352);
+        StartPosition = FormStartPosition.CenterScreen;
+        FormBorderStyle = FormBorderStyle.FixedDialog;
+        MaximizeBox = false;
+        MinimizeBox = true;
+        AutoScaleMode = AutoScaleMode.Dpi;
+        Font = new Font("Segoe UI", 10f);
+        BackColor = Color.FromArgb(19, 23, 32);
+        ForeColor = Color.FromArgb(249, 245, 242);
+
+        var assembly = Assembly.GetExecutingAssembly();
+        using (Stream stream = assembly.GetManifestResourceStream(Bootstrap.BrandResource + "phoenix-taskbar.ico"))
+        using (var icon = new Icon(stream, 32, 32))
+            Icon = (Icon)icon.Clone();
+
+        var mark = new PictureBox
         {
-            string destination = Path.Combine(directory, resource.Substring(prefix.Length));
-            string staged = destination + "." + Guid.NewGuid().ToString("N") + ".tmp";
-            try
-            {
-                using (Stream source = assembly.GetManifestResourceStream(resource))
-                using (FileStream output = File.Open(staged, FileMode.CreateNew, FileAccess.Write))
-                {
-                    source.CopyTo(output);
-                }
+            Location = new Point(31, 32), Size = new Size(76, 76),
+            SizeMode = PictureBoxSizeMode.Zoom, TabStop = false
+        };
+        using (Stream stream = assembly.GetManifestResourceStream(Bootstrap.BrandResource + "phoenix-mark.png"))
+        using (Image image = Image.FromStream(stream))
+            mark.Image = new Bitmap(image);
+        mark.Disposed += (sender, args) => mark.Image.Dispose();
 
-                if (File.Exists(destination)) File.Replace(staged, destination, null);
-                else File.Move(staged, destination);
-            }
-            finally
-            {
-                File.Delete(staged);
-            }
-        }
-        return resources.Length;
+        var heading = MakeLabel("OpenCord Revived", 128, 31, 400, 39, ForeColor);
+        heading.Font = new Font("Segoe UI", 23f, FontStyle.Bold);
+        var subtitle = MakeLabel("Phoenix Edition", 130, 79, 385, 25, Color.FromArgb(255, 173, 131));
+        string summary = Bootstrap.NeedPhoenix || Bootstrap.NeedSunbird
+            ? "Setup will download and verify any missing components, then install the OpenCord plugins and shortcut."
+            : "Discord Phoenix and Sunbird are already installed. Setup will update the OpenCord plugins and shortcut.";
+        var description = MakeLabel(summary, 32, 132, 498, 57, Color.FromArgb(191, 195, 207));
+        state = MakeLabel("Ready to install", 32, 200, 498, 27, ForeColor);
+        progress = new ProgressBar { Location = new Point(32, 234), Size = new Size(496, 10), Maximum = 100 };
+        install = new Button
+        {
+            Text = "Install", Location = new Point(356, 278), Size = new Size(172, 42),
+            BackColor = Color.FromArgb(255, 164, 125), ForeColor = Color.FromArgb(31, 20, 22),
+            FlatStyle = FlatStyle.Flat, UseVisualStyleBackColor = false
+        };
+        install.FlatAppearance.BorderSize = 0;
+        install.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
+        install.Click += InstallOrLaunch;
+        AcceptButton = install;
+        Controls.AddRange(new Control[] { mark, heading, subtitle, description, state, progress, install });
     }
 
-    private static void CreateShortcut(string programs, string launcher, string phoenix)
+    private static Label MakeLabel(string text, int x, int y, int width, int height, Color color)
     {
-        Type shellType = Type.GetTypeFromProgID("WScript.Shell", true);
-        dynamic shell = Activator.CreateInstance(shellType);
-        dynamic shortcut = null;
+        return new Label { Text = text, Location = new Point(x, y), Size = new Size(width, height), ForeColor = color };
+    }
+
+    private async void InstallOrLaunch(object sender, EventArgs args)
+    {
+        busy = true;
+        install.Enabled = false;
         try
         {
-            shortcut = shell.CreateShortcut(Path.Combine(programs, Title + ".lnk"));
-            shortcut.TargetPath = launcher;
-            shortcut.WorkingDirectory = Path.GetDirectoryName(launcher);
-            shortcut.IconLocation = phoenix + ",0";
-            shortcut.Description = "Launch Discord Phoenix with Sunbird and the OpenCord Revived plugins.";
-            shortcut.Save();
+            if (installed)
+            {
+                state.Text = "Opening OpenCord Revived";
+                await Task.Run((Action)ShellBranding.Launch);
+                busy = false;
+                Close();
+                return;
+            }
+
+            int count = await Task.Run(() => Bootstrap.Install((label, percent) =>
+                BeginInvoke(new Action(() => { state.Text = label; progress.Value = percent; }))));
+            installed = true;
+            ExitCode = 0;
+            state.Text = String.Format("{0} plugins installed", count);
+            progress.Value = 100;
+            install.Text = "Open OpenCord";
+        }
+        catch (Exception error)
+        {
+            ExitCode = 1;
+            state.Text = installed ? "Could not open Discord Phoenix" : "Setup could not finish";
+            install.Text = installed ? "Try again" : "Retry setup";
+            Setup.ShowError(error.Message);
         }
         finally
         {
-            if (shortcut != null) Marshal.FinalReleaseComObject(shortcut);
-            Marshal.FinalReleaseComObject(shell);
+            busy = false;
+            if (!IsDisposed) install.Enabled = true;
         }
     }
 
-    private static void Show(string message, MessageBoxIcon icon)
+    protected override void OnFormClosing(FormClosingEventArgs args)
     {
-        MessageBox.Show(message, Title, MessageBoxButtons.OK, icon);
+        if (busy && args.CloseReason == CloseReason.UserClosing) args.Cancel = true;
+        base.OnFormClosing(args);
     }
 }

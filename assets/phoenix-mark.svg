@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">OpenCord Revived Phoenix</title>
+  <defs>
+    <linearGradient id="ink" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#1b212c"/>
+      <stop offset="1" stop-color="#10131b"/>
+    </linearGradient>
+    <linearGradient id="fire" x1="180" y1="30" x2="80" y2="224" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffd899"/>
+      <stop offset=".48" stop-color="#ff9a6c"/>
+      <stop offset="1" stop-color="#f55b66"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="244" height="244" rx="58" fill="url(#ink)" stroke="#343947" stroke-width="4"/>
+  <path fill="url(#fire)" d="M230 92l-18 8c-11 5-19 13-26 25-14 23-30 36-56 44l-18 46-17-34-40 17 23-39c-28-12-45-33-52-61 24 20 46 27 70 27C73 105 57 80 53 48c27 27 53 42 83 51 18 5 29 1 40-12 9-11 25-14 36-6l6 5 12 6Z"/>
+  <path fill="#1b212c" d="m198 88 10 2-10 4Z"/>
+  <path fill="#ffcf9e" d="m176 37 6 14 14 6-14 6-6 14-6-14-14-6 14-6Z"/>
+</svg>
