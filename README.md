@@ -8,7 +8,7 @@
     <a href="https://github.com/sponsors/Zaxoosh"><img src="https://img.shields.io/badge/Sponsor%20%40Zaxoosh-BD3482?style=flat&amp;logo=githubsponsors&amp;logoColor=white" alt="Sponsor Zaxoosh on GitHub"></a>
     <a href="https://discord.gg/Bmsp5DG4Fx"><img src="https://img.shields.io/badge/Discord-Join%20the%20testers-5865F2?style=flat&amp;logo=discord&amp;logoColor=white" alt="Join the OpenCord Revived Discord"></a>
   </p>
-  <p><strong><a href="https://github.com/Zaxoosh/OpenCord-Revived-Phoenix/releases/download/v0.4.0/OpenCord-Revived-Phoenix-Setup-x64.exe">Download for Windows x64</a></strong> · <a href="https://github.com/Zaxoosh/OpenCord-Revived-Phoenix/releases/tag/v0.4.0">Release notes and checksum</a></p>
+  <p><strong><a href="https://github.com/Zaxoosh/OpenCord-Revived-Phoenix/releases/download/v0.4.1/OpenCord-Revived-Phoenix-Setup-x64.exe">Download for Windows x64</a></strong> · <a href="https://github.com/Zaxoosh/OpenCord-Revived-Phoenix/releases/tag/v0.4.1">Release notes and checksum</a></p>
 </div>
 
 Phoenix Edition is the new native track for OpenCord Revived. It runs on Discord Phoenix through [Sunbird](https://github.com/sunbird-tools/sunbird) and brings OpenCord features into the client through Sunbird’s plugin API. The Windows preview includes 22 OpenCord plugins ported from the legacy catalog, and we’re still working through the rest.
@@ -32,11 +32,11 @@ The memory figures come from five paired samples on one Windows 11 PC with diffe
 
 ## Install the Windows preview
 
-1. Download **OpenCord-Revived-Phoenix-Setup-x64.exe** from the [v0.4.0 preview release](https://github.com/Zaxoosh/OpenCord-Revived-Phoenix/releases/tag/v0.4.0) and open it from File Explorer.
+1. Download **OpenCord-Revived-Phoenix-Setup-x64.exe** from the [v0.4.1 preview release](https://github.com/Zaxoosh/OpenCord-Revived-Phoenix/releases/tag/v0.4.1) and open it from File Explorer.
 2. Select **Install**. Setup downloads any missing Discord Phoenix and Sunbird files, checks each against its expected SHA-256, then adds the OpenCord plugins and Start menu shortcut. An internet connection is needed for missing components.
 3. Select **Open OpenCord** or launch **OpenCord Revived (Phoenix)** from Start. OpenCord’s phoenix logo appears in the taskbar when you use that entry point. Manage the ports in **User Settings → Sunbird → Plugins**.
 
-Setup uses the current Windows profile and can also refresh or repair an existing installation. OpenCord uses one reviewed Sunbird build, checks its files every time it launches Discord, and turns off Sunbird’s own auto-update so nothing swaps them unnoticed. If the check fails, run setup again to restore them. Once a day, the launcher checks this repository’s releases and offers to download a newer installer, which it checks against the SHA-256 GitHub lists before opening it. The preview EXE is unsigned. Its SHA-256 is listed with the release assets. Phoenix is an alpha, and Discord updates can temporarily affect compatibility.
+Setup uses the current Windows profile and can also refresh or repair an existing installation. OpenCord uses one reviewed Sunbird build, checks its files every time it launches Discord, and turns off Sunbird’s own auto-update so nothing swaps them unnoticed. If the check fails, run setup again to restore them. Once a day, the launcher checks this repository’s releases and offers to download a newer installer, which it checks against the SHA-256 GitHub lists before opening it. To check straight away, open **User Settings → Sunbird → Plugins → OpenCord Updates** and select **Check for updates**. The preview EXE is unsigned. Its SHA-256 is listed with the release assets. Phoenix is an alpha, and Discord updates can temporarily affect compatibility.
 
 ## Included plugins
 

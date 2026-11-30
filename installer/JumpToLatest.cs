@@ -39,7 +39,7 @@ internal static class JumpToLatest
 
     internal static void Start(IntPtr window)
     {
-        if (!IsInstalled(Plugin) && !IsInstalled(ScreenShareShortcut.Plugin)) return;
+        if (!IsInstalled(Plugin) && !IsInstalled(ScreenShareShortcut.Plugin) && !IsInstalled(UpdateRequests.Plugin)) return;
         using (Process.Start(new ProcessStartInfo(Bootstrap.Launcher, "--watch-latest " + window.ToInt64())
         {
             UseShellExecute = false,
@@ -68,10 +68,15 @@ internal static class JumpToLatest
         DateTime ready = DateTime.MinValue;
         DateTime deadline = DateTime.MinValue;
         var buffer = new StringBuilder(512);
+        var updateRequests = new UpdateRequests(UpdateRequests.DefaultFile, () =>
+        {
+            if (IsEnabled(UpdateRequests.Plugin)) Updater.Start(manual: true);
+        });
         while (IsWindow(window))
         {
             bool foreground = GetForegroundWindow() == window;
             screenShare.Poll(foreground);
+            updateRequests.Poll();
             string channel = ReadChannelTitle(window, buffer);
             DateTime now = DateTime.UtcNow;
             if (channel != previous)
