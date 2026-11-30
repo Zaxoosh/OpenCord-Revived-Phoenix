@@ -16,8 +16,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("OpenCord Revived (Phoenix) Setup")]
 [assembly: AssemblyProduct("OpenCord Revived (Phoenix)")]
 [assembly: AssemblyDescription("All-in-one Windows installer for OpenCord Revived Phoenix")]
-[assembly: AssemblyVersion("0.3.0.0")]
-[assembly: AssemblyFileVersion("0.3.0.0")]
+[assembly: AssemblyVersion("0.4.0.0")]
+[assembly: AssemblyFileVersion("0.4.0.0")]
 
 internal static class Setup
 {
