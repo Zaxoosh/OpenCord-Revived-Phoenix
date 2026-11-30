@@ -38,18 +38,37 @@ The memory figures come from five paired samples on one Windows 11 PC with diffe
 
 Setup uses the current Windows profile and can also refresh or repair an existing installation. OpenCord uses one reviewed Sunbird build, checks its files every time it launches Discord, and turns off Sunbird’s own auto-update so nothing swaps them unnoticed. If the check fails, run setup again to restore them. Once a day, the launcher checks this repository’s releases and offers to download a newer installer, which it checks against the SHA-256 GitHub lists before opening it. The preview EXE is unsigned. Its SHA-256 is listed with the release assets. Phoenix is an alpha, and Discord updates can temporarily affect compatibility.
 
-## Plugins we’re porting
+## Included plugins
 
-| Available in this preview | Where to use it |
+Each plugin can be turned on or off under **User Settings → Sunbird → Plugins**.
+
+### Copy and share
+
+| Plugin | How to use it |
 | --- | --- |
-| **CopyUserURLs** | Choose **Copy Author Profile Link** in a message’s menu. |
-| **CopyStickerLinks** | Choose **Copy Sticker Link** in the menu of a message with a sticker. |
-| **SendTimestamps** | Run `/oc-timestamp now R` or `/oc-timestamp 2026-12-01 18:30 F` to copy timestamp markup. Times are local. |
+| **Copy User URLs** | Choose **Copy Author Profile Link** in a message’s menu. |
+| **Copy Sticker Links** | Choose **Copy Sticker Link** in the menu of a message with a sticker. |
 | **Copy Emoji Markdown** | Choose **Copy Emoji Markdown** in the menu of a message whose text or reactions contain custom emoji. |
-| **Jump to Latest** | Open Discord from the **OpenCord Revived (Phoenix)** Start shortcut. When a text channel opens, its message list moves to the newest messages. You can still scroll back normally. |
+
+### Chat commands
+
+| Plugin | How to use it |
+| --- | --- |
+| **Send Timestamps** | Run `/oc-timestamp now R` or `/oc-timestamp 2026-12-01 18:30 F` to copy timestamp markup. Times are local. |
+
+### Friends and people
+
+| Plugin | How to use it |
+| --- | --- |
 | **Pinned Friends** | Press **Ctrl+Alt+P** or choose **Open Pinned Friends** in the plugin’s settings. Add Discord friends, then open or copy their profile links from the panel. Pins are saved locally for each account. |
 
-Jump to Latest is inspired by the legacy **JumpTo** plugin, and Pinned Friends by [MathDuck’s PinFriends](https://github.com/MathDuck/PinFriends). Turn any of them off under **User Settings → Sunbird → Plugins**. Sunbird already supplies link-based **FakeNitro** for emoji and stickers and **Desktop Themes** for local themes.
+### Navigation
+
+| Plugin | How to use it |
+| --- | --- |
+| **Jump to Latest** | Open Discord from the **OpenCord Revived (Phoenix)** Start shortcut. When a text channel opens, its message list moves to the newest messages. You can still scroll back normally. |
+
+Jump to Latest is inspired by the legacy **JumpTo** plugin, and Pinned Friends by [MathDuck’s PinFriends](https://github.com/MathDuck/PinFriends). Sunbird already supplies link-based **FakeNitro** for emoji and stickers and **Desktop Themes** for local themes.
 
 Clear URLs, No Reply Mention, Silent Typing, Message Latency, No Blocked Messages, Member Count, and Platform Indicators already have equivalents in Sunbird’s plugin catalog. We’re porting more of the legacy collection as Phoenix exposes the APIs they need. [Request a plugin port or report a bug](https://github.com/Zaxoosh/OpenCord-Revived-Phoenix/issues). You can also [join the OpenCord Revived Discord](https://discord.gg/Bmsp5DG4Fx) to test new builds, get install help, and follow releases.
 
