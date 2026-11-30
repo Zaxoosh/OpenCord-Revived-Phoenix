@@ -210,5 +210,6 @@ internal static class ShellBranding
         if (IsIconic(window)) ShowWindowAsync(window, 9);
         SetForegroundWindow(window);
         JumpToLatest.Start(window);
+        Updater.Start();
     }
 }

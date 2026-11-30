@@ -29,7 +29,7 @@ $compilerArgs = @(
     "/resource:$root\assets\phoenix-taskbar.ico,OpenCord.Brand.phoenix-taskbar.ico"
     "/resource:$root\assets\phoenix-mark.png,OpenCord.Brand.phoenix-mark.png"
     "/out:$setup", "$PSScriptRoot\Setup.cs", "$PSScriptRoot\Bootstrap.cs", "$PSScriptRoot\ShellBranding.cs"
-    "$PSScriptRoot\JumpToLatest.cs", "$PSScriptRoot\ScreenShareShortcut.cs"
+    "$PSScriptRoot\JumpToLatest.cs", "$PSScriptRoot\ScreenShareShortcut.cs", "$PSScriptRoot\Updater.cs"
 )
 foreach ($plugin in $plugins) {
     $compilerArgs += "/resource:$($plugin.FullName),OpenCord.Plugins.$($plugin.Name)"

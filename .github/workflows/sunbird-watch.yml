@@ -1,0 +1,46 @@
+name: Watch for new Sunbird builds
+
+on:
+  schedule:
+    - cron: "17 7 * * *" # daily
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sunbird-watch
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compare the pinned Sunbird build with the latest
+        id: watch
+        env:
+          PR_BODY: ${{ runner.temp }}/pr-body.md
+        run: |
+          version="$(python3 .github/scripts/sunbird_watch.py)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Open a pull request with the new pins
+        if: steps.watch.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.watch.outputs.version }}
+        run: |
+          branch="sunbird/$VERSION"
+          if git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
+            echo "A pull request branch for $VERSION already exists."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -am "Pin Sunbird $VERSION"
+          git push origin "$branch"
+          gh pr create --title "Update Sunbird to $VERSION" --body-file "${{ runner.temp }}/pr-body.md" --base "${{ github.event.repository.default_branch }}" --head "$branch"

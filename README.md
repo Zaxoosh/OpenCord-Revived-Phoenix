@@ -26,7 +26,7 @@ The memory figures come from five paired samples on one Windows 11 PC with diffe
 2. Select **Install**. Setup downloads any missing Discord Phoenix and Sunbird files, checks each against its expected SHA-256, then adds the OpenCord plugins and Start menu shortcut. An internet connection is needed for missing components.
 3. Select **Open OpenCord** or launch **OpenCord Revived (Phoenix)** from Start. OpenCord’s phoenix logo appears in the taskbar when you use that entry point. Manage the ports in **User Settings → Sunbird → Plugins**.
 
-Setup uses the current Windows profile and can also refresh or repair an existing installation. OpenCord uses one reviewed Sunbird build, checks its files every time it launches Discord, and turns off Sunbird’s own auto-update so nothing swaps them unnoticed. If the check fails, run setup again to restore them. The preview EXE is unsigned. Its SHA-256 is listed with the release assets. Phoenix is an alpha, and Discord updates can temporarily affect compatibility.
+Setup uses the current Windows profile and can also refresh or repair an existing installation. OpenCord uses one reviewed Sunbird build, checks its files every time it launches Discord, and turns off Sunbird’s own auto-update so nothing swaps them unnoticed. If the check fails, run setup again to restore them. Once a day, the launcher checks this repository’s releases and offers to download a newer installer, which it checks against the SHA-256 GitHub lists before opening it. The preview EXE is unsigned. Its SHA-256 is listed with the release assets. Phoenix is an alpha, and Discord updates can temporarily affect compatibility.
 
 ## Plugins we’re porting
 
@@ -49,6 +49,6 @@ Existing Electron plugins and settings require individual migration. If you rely
 
 Run `.\installer\build.ps1` on Windows x64. Add `-IncludeDev` to also bundle the in-progress plugins in `plugins/dev/`. The script uses the Windows .NET Framework C# compiler and writes the installer and its SHA-256 sidecar to `dist/`. Each file in `plugins/` can also be installed individually through Sunbird’s **Install from File** action.
 
-The bootstrapper pins the Discord Phoenix installer and one reviewed [Sunbird](https://sunbird.tools/) build: its launcher and `phoenix.dll`. When Sunbird ships a new build, review it, then update `SunbirdVersion` and each file’s URL, size, and SHA-256 in `installer/Bootstrap.cs`.
+The bootstrapper pins the Discord Phoenix installer and one reviewed [Sunbird](https://sunbird.tools/) build: its launcher and `phoenix.dll`. When Sunbird ships a new build, review it, then update `SunbirdVersion` and each file’s URL, size, and SHA-256 in `installer/Bootstrap.cs`. A daily GitHub Action (`.github/workflows/sunbird-watch.yml`) does this automatically and opens a pull request when Sunbird publishes a new build.
 
 OpenCord Revived for Phoenix is community maintained, based on [OpenCord Revived](https://github.com/Zaxoosh/OpenCord-Revived), and distributed under [GPL-3.0-or-later](./LICENSE). Sunbird is a separate upstream project licensed under [EUPL-1.2](https://github.com/sunbird-tools/sunbird/blob/main/LICENSE).
