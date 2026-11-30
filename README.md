@@ -14,7 +14,7 @@
 Phoenix Edition is the new native track for OpenCord Revived. It runs on Discord Phoenix through [Sunbird](https://github.com/sunbird-tools/sunbird) and brings OpenCord features into the client through Sunbird’s plugin API. The Windows preview includes 22 OpenCord plugins ported from the legacy catalog, and we’re still working through the rest.
 
 <p align="center">
-  <a href="./assets/promo-infographic.webp"><img src="./assets/promo-infographic.webp" width="520" alt="OpenCord Revived Phoenix at a glance: about 79% less idle memory than the old Electron client on one test PC, one installer that sets up Phoenix, Sunbird and the plugins, Sunbird files checked on every launch, and six included plugins."></a>
+  <a href="./assets/promo-infographic.webp"><img src="./assets/promo-infographic.webp" width="520" alt="OpenCord Revived Phoenix at a glance: about 79% less idle memory than the old Electron client on one test PC, one installer, Sunbird files checked on every launch, and built-in plugins you can switch off."></a>
 </p>
 
 ## Faster startup and a smaller memory footprint
