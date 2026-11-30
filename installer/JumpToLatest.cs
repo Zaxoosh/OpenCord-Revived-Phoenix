@@ -18,7 +18,6 @@ internal static class JumpToLatest
 {
     private const string Plugin = "opencord-jump-to-latest";
     private static readonly string Home = Path.Combine(Bootstrap.Local, "DiscordPhoenix", "sunbird");
-    private static readonly string Bundle = Path.Combine(Home, "plugins", Plugin + ".js");
     private static readonly string Choices = Path.Combine(Home, "plugins.json");
     private static readonly Condition ChatList = new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.List);
     private static readonly Condition JumpButton = new AndCondition(
@@ -40,7 +39,7 @@ internal static class JumpToLatest
 
     internal static void Start(IntPtr window)
     {
-        if (!File.Exists(Bundle)) return;
+        if (!IsInstalled(Plugin) && !IsInstalled(ScreenShareShortcut.Plugin)) return;
         using (Process.Start(new ProcessStartInfo(Bootstrap.Launcher, "--watch-latest " + window.ToInt64())
         {
             UseShellExecute = false,
@@ -55,12 +54,15 @@ internal static class JumpToLatest
         using (var mutex = new Mutex(true, "Local\\OpenCord.JumpToLatest." + window.ToInt64(), out ownsMutex))
         {
             if (!ownsMutex) return;
-            try { Watch(window); }
+            try
+            {
+                using (var screenShare = new ScreenShareShortcut(window)) Watch(window, screenShare);
+            }
             finally { mutex.ReleaseMutex(); }
         }
     }
 
-    private static void Watch(IntPtr window)
+    private static void Watch(IntPtr window, ScreenShareShortcut screenShare)
     {
         string previous = null;
         DateTime ready = DateTime.MinValue;
@@ -68,17 +70,20 @@ internal static class JumpToLatest
         var buffer = new StringBuilder(512);
         while (IsWindow(window))
         {
+            bool foreground = GetForegroundWindow() == window;
+            screenShare.Poll(foreground);
             string channel = ReadChannelTitle(window, buffer);
             DateTime now = DateTime.UtcNow;
             if (channel != previous)
             {
                 previous = channel;
                 ready = now.AddMilliseconds(250);
-                deadline = channel != null && IsEnabled() ? now.AddSeconds(3) : DateTime.MinValue;
+                deadline = channel != null && IsEnabled(Plugin) ? now.AddSeconds(3) : DateTime.MinValue;
             }
-            if (now >= ready && now < deadline && GetForegroundWindow() == window)
+            if (now >= ready && now < deadline && foreground)
             {
-                if (!IsEnabled() || TryJump(window, channel)) deadline = DateTime.MinValue;
+                if (GetForegroundWindow() == window && (!IsEnabled(Plugin) || TryJump(window, channel)))
+                    deadline = DateTime.MinValue;
                 else ready = now.AddMilliseconds(200);
             }
             Thread.Sleep(180);
@@ -95,9 +100,14 @@ internal static class JumpToLatest
         return title;
     }
 
-    private static bool IsEnabled()
+    private static bool IsInstalled(string plugin)
     {
-        if (!File.Exists(Bundle)) return false;
+        return File.Exists(Path.Combine(Home, "plugins", plugin + ".js"));
+    }
+
+    internal static bool IsEnabled(string plugin)
+    {
+        if (!IsInstalled(plugin)) return false;
         if (!File.Exists(Choices)) return true;
 
         try
@@ -106,7 +116,7 @@ internal static class JumpToLatest
             object disabled;
             if (settings == null || !settings.TryGetValue("disabled", out disabled)) return settings != null;
             var list = disabled as object[];
-            return list != null && Array.IndexOf(list, Plugin) < 0;
+            return list != null && Array.IndexOf(list, plugin) < 0;
         }
         catch (IOException) { return false; }
         catch (ArgumentException) { return false; }
