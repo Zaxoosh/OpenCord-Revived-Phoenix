@@ -46,7 +46,7 @@
         const { rest, ms } = parseDuration(input.trim());
         const emoji = /^(\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic})*)\s*/u.exec(rest);
         const text = (emoji ? rest.slice(emoji[0].length) : rest).trim().slice(0, 128);
-        if (!text && !emoji) throw new Error("Type a status, like /oc-status 🎮 Gaming for 2h.");
+        if (!text && !emoji) throw new Error("Click \"args\" after /oc-status and type a status, like 🎮 Gaming for 2h.");
         await patchSettings({
             custom_status: {
                 text: text || null,
@@ -60,7 +60,7 @@
     async function setPresence(input) {
         const { rest, ms } = parseDuration(input.trim());
         const status = presences[rest.trim().toLowerCase()];
-        if (!status) throw new Error("Use /oc-presence online, idle, dnd or invisible, optionally followed by \"for 1h\".");
+        if (!status) throw new Error("Click \"args\" after /oc-presence and type online, idle, dnd or invisible, optionally followed by \"for 1h\".");
         if (ms > 86400000) throw new Error("Timed presence changes can last up to a day.");
 
         let previous = null;

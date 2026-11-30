@@ -96,7 +96,7 @@
         execute(args) {
             const text = args.trim();
             if (!text) {
-                phoenix.ui.toast(`Type a message after /${name}.`);
+                phoenix.ui.toast(`Click "args" after /${name} and type your message there.`);
                 return;
             }
             const styled = style.apply(text);

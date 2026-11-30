@@ -75,7 +75,7 @@
             throw new Error(`I don't know "${token}"`);
         }
 
-        if (!tokens.length) throw new Error("Type a sum, like /oc-calc (2 + 3) * 4");
+        if (!tokens.length) throw new Error("Click \"args\" after /oc-calc and type a sum, like (2 + 3) * 4.");
         const result = expression();
         if (position < tokens.length) throw new Error(`Unexpected "${tokens[position]}"`);
         if (!Number.isFinite(result)) throw new Error("The answer isn't a finite number");
@@ -88,11 +88,11 @@
         phoenix.commands.register({
             name: "oc-calc",
             description: "Work out a sum and show the answer only to you",
-            execute(args, ctx) {
+            execute(args) {
                 try {
                     const result = String(calculate(args.trim()));
                     phoenix.ui.copy(result);
-                    ctx.reply(`${args.trim()} = **${result}** (copied)`);
+                    phoenix.ui.toast(`${args.trim()} = ${result} (copied)`);
                 } catch (error) {
                     phoenix.ui.toast(error.message);
                 }
@@ -104,7 +104,7 @@
             execute(args) {
                 const [question, ...options] = args.split("|").map(part => part.trim()).filter(Boolean);
                 if (!question || options.length < 2 || options.length > numbers.length) {
-                    phoenix.ui.toast("Use /oc-poll Question | option | option (2 to 10 options).");
+                    phoenix.ui.toast("Click \"args\" after /oc-poll and type: Question | option | option (2 to 10 options).");
                     return;
                 }
                 return [`📊 **${question}**`, ...options.map((option, index) => `${numbers[index]} ${option}`)].join("\n");
@@ -116,7 +116,7 @@
             execute(args) {
                 const query = args.trim();
                 if (!query) {
-                    phoenix.ui.toast("Type what to search for after /oc-google.");
+                    phoenix.ui.toast("Click \"args\" after /oc-google and type what to search for.");
                     return;
                 }
                 return `[${query.replace(/[[\]]/g, "")}](<https://www.google.com/search?q=${encodeURIComponent(query)}>)`;

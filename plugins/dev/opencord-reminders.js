@@ -89,9 +89,9 @@
     function schedule(kind) {
         return (args, ctx) => {
             const parsed = parseDelay(args);
-            const usage = kind === "reminder" ? "/oc-remindme 20m stretch" : "/oc-schedule 2h See you all soon!";
+            const [command, example] = kind === "reminder" ? ["/oc-remindme", "20m stretch"] : ["/oc-schedule", "2h See you all soon!"];
             if (!parsed || !parsed.rest || parsed.ms < 1000) {
-                phoenix.ui.toast(`Use ${usage} (s, m, h or d).`);
+                phoenix.ui.toast(`Click "args" after ${command} and type a time then text, like ${example}.`);
                 return;
             }
             if (parsed.ms > maxDelayMs) {

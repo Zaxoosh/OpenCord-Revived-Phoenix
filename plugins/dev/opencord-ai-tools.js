@@ -82,7 +82,11 @@
             "Summarise this Discord conversation in a few short bullet points. Mention who said what when it matters. Plain language, no preamble.",
             transcript
         );
-        ctx.reply(clamp(`**Summary of the last ${limit} messages**\n${summary}`));
+        const choice = await phoenix.ui.showSheet({ title: `Summary of the last ${limit} messages`, text: summary, options: ["Copy"] });
+        if (choice === 0) {
+            phoenix.ui.copy(summary);
+            phoenix.ui.toast("Summary copied.");
+        }
     }
 
     function command(name, description, action) {
@@ -104,7 +108,7 @@
         command("oc-summarize", "Summarise recent messages here, only for you: /oc-summarize 50", summarize),
         command("oc-ai-rewrite", "Polish your message before it sends: /oc-ai-rewrite your text", async (args, ctx) => {
             const text = args.trim();
-            if (!text) throw new Error("Type the message to rewrite after /oc-ai-rewrite.");
+            if (!text) throw new Error("Click \"args\" after /oc-ai-rewrite and type your message.");
             await send(ctx, await complete(
                 "Rewrite the user's chat message so it is clear, friendly and correctly spelt. Keep the meaning, language, emoji, mentions like <@123> and links exactly. Reply with only the rewritten message.",
                 text
@@ -113,7 +117,7 @@
         command("oc-ai-translate", "Send a message in another language: /oc-ai-translate Spanish | your text", async (args, ctx) => {
             const [language, ...rest] = args.split("|");
             const text = rest.join("|").trim();
-            if (!language.trim() || !text) throw new Error("Use /oc-ai-translate Spanish | your text.");
+            if (!language.trim() || !text) throw new Error("Click \"args\" after /oc-ai-translate and type: Spanish | your text.");
             await send(ctx, await complete(
                 `Translate the user's chat message into ${language.trim()}. Sound natural and casual like a native speaker. Keep emoji, mentions like <@123> and links exactly. Reply with only the translation.`,
                 text

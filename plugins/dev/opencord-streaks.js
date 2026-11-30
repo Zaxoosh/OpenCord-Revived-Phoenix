@@ -65,7 +65,7 @@
 
     let chat, list;
     const redraw = userId => {
-        chat?.update?.(userId);
+        chat?.update?.(redrawsByUser ? userId : undefined);
         list?.update?.(userId);
     };
     const redrawAll = () => {
@@ -111,7 +111,15 @@
         }
     });
 
-    chat = phoenix.ui.addMessageHeaderDecoration?.({ priority: 3, render: ({ userId }) => render(userId, settings.inChat) });
+    // Desktop Phoenix has no name decorations yet, so there the streak goes after the message time.
+    chat = phoenix.ui.addMessageHeaderDecoration
+        ? phoenix.ui.addMessageHeaderDecoration({ priority: 3, render: ({ userId }) => render(userId, settings.inChat) })
+        : phoenix.ui.addMessageAccessory({
+            placement: "header",
+            priority: 3,
+            render: ({ message }) => message?.author?.id ? render(message.author.id, settings.inChat) : null
+        });
+    const redrawsByUser = Boolean(phoenix.ui.addMessageHeaderDecoration);
     list = phoenix.ui.addMemberDecoration?.({ priority: 3, render: ({ userId }) => render(userId, settings.inList) });
 
     phoenix.onUnload(() => [chat, list].forEach(remove => remove?.()));

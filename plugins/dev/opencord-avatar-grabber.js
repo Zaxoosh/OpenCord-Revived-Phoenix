@@ -21,10 +21,9 @@
         return `https://cdn.discordapp.com/embed/avatars/${index}.png`;
     }
 
-    function share(url, ctx) {
+    function share(url) {
         phoenix.ui.copy(url);
-        if (ctx) ctx.reply(`Avatar link copied:\n${url}`);
-        else phoenix.ui.toast("Avatar link copied.");
+        phoenix.ui.toast("Avatar link copied.");
     }
 
     const removeAction = phoenix.ui.addMessageAction({
@@ -39,23 +38,24 @@
     const removeCommand = phoenix.commands.register({
         name: "oc-avatar",
         description: "Copy a full-size avatar link: /oc-avatar @someone, a user id, or nothing for yours",
-        async execute(args, ctx) {
+        async execute(args) {
             const id = /^(?:<@!?)?(\d{15,25})>?$/.exec(args.trim())?.[1];
             try {
                 let user;
                 if (!args.trim()) {
                     user = await phoenix.discord.me();
+                    if (!user) throw new Error("Discord hasn't loaded your account yet. Try again in a moment.");
                 } else if (id) {
                     const response = await phoenix.discord.get(`/users/${id}`);
                     if (!response.ok) throw new Error(response.status === 404 ? "No user has that id." : `Discord answered ${response.status}.`);
                     user = response.json();
                 } else {
-                    phoenix.ui.toast("Use /oc-avatar @someone or a user id.");
+                    phoenix.ui.toast("Click \"args\" after /oc-avatar and paste a user id, or leave it empty for yours.");
                     return;
                 }
                 const url = avatarUrl(user);
                 if (!url) throw new Error("Couldn't find that user.");
-                share(url, ctx);
+                share(url);
             } catch (error) {
                 phoenix.ui.toast(error.message || "Couldn't get that avatar.");
             }

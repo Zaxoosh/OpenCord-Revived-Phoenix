@@ -64,7 +64,7 @@
 
     function redraw(userId) {
         tab?.update?.(userId);
-        chatTags?.update?.(userId);
+        chatTags?.update?.(redrawsByUser ? userId : undefined);
         memberTags?.update?.(userId);
     }
 
@@ -127,10 +127,18 @@
         }
     });
 
-    chatTags = phoenix.ui.addMessageHeaderDecoration?.({
-        priority: 5,
-        render: ({ userId }) => tagFor(userId, settings.showInChat)
-    });
+    // Desktop Phoenix has no name decorations yet, so there the tag goes after the message time.
+    chatTags = phoenix.ui.addMessageHeaderDecoration
+        ? phoenix.ui.addMessageHeaderDecoration({
+            priority: 5,
+            render: ({ userId }) => tagFor(userId, settings.showInChat)
+        })
+        : phoenix.ui.addMessageAccessory({
+            placement: "header",
+            priority: 5,
+            render: ({ message }) => message?.author?.id ? tagFor(message.author.id, settings.showInChat) : null
+        });
+    const redrawsByUser = Boolean(phoenix.ui.addMessageHeaderDecoration);
 
     memberTags = phoenix.ui.addMemberDecoration?.({
         priority: 5,

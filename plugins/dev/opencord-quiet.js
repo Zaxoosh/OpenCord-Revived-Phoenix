@@ -121,8 +121,11 @@
             hidden.add(id);
             const list = [...hidden].slice(-maxHidden);
             phoenix.storage.set("hidden", list);
-            phoenix.messages.deleteLocal(message?.channel_id ?? channelId, id);
-            phoenix.ui.toast("Message hidden. Undo from the plugin's settings.");
+            // Desktop can't remove a message from the open chat yet, so there it hides on the next reload.
+            const removedNow = phoenix.messages.deleteLocal?.(message?.channel_id ?? channelId, id);
+            phoenix.ui.toast(removedNow
+                ? "Message hidden. Undo from the plugin's settings."
+                : "Message hidden. It disappears when the channel reloads. Undo from the plugin's settings.");
         }
     });
 

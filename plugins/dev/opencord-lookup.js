@@ -1,4 +1,4 @@
-// @description Look things up without leaving Discord: /oc-define for word meanings and /oc-wiki for a short Wikipedia summary. Only you see the answer.
+// @description Look things up without leaving Discord: /oc-define for word meanings and /oc-wiki for a short Wikipedia summary, shown in a panel only you see.
 // @version 0.1.0
 // @author OpenCord contributors
 // @permissions http
@@ -56,14 +56,19 @@
         return phoenix.commands.register({
             name,
             description,
-            async execute(args, ctx) {
+            async execute(args) {
                 const query = args.trim();
                 if (!query) {
-                    phoenix.ui.toast(`Type what to look up after /${name}.`);
+                    phoenix.ui.toast(`Click "args" after /${name} and type what to look up.`);
                     return;
                 }
                 try {
-                    ctx.reply(await run(query));
+                    const answer = await run(query);
+                    const choice = await phoenix.ui.showSheet({ title: query, text: answer, options: ["Copy"] });
+                    if (choice === 0) {
+                        phoenix.ui.copy(answer);
+                        phoenix.ui.toast("Copied.");
+                    }
                 } catch (error) {
                     phoenix.log.warn(`${name} failed`, error);
                     phoenix.ui.toast(error.message || "The lookup failed.");

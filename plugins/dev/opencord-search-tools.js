@@ -41,7 +41,7 @@
 
     async function inRole(args, ctx) {
         const query = args.trim();
-        if (!query) throw new Error("Use /oc-inrole Moderator, a role mention or a role id.");
+        if (!query) throw new Error("Click \"args\" after /oc-inrole and type a role name or id.");
         if (!ctx.channelId) throw new Error("Open a server channel first.");
         const guildId = await guildOf(ctx.channelId);
         if (!guildId) throw new Error("That only works in a server.");
@@ -153,7 +153,7 @@
             description: "Jump to someone's latest message here: /oc-lastactive @someone",
             execute: run(async (args, ctx) => {
                 const id = /^(?:<@!?)?(\d{15,25})>?$/.exec(args.trim())?.[1];
-                if (!id) throw new Error("Use /oc-lastactive @someone or a user id.");
+                if (!id) throw new Error("Click \"args\" after /oc-lastactive and paste a user id.");
                 if (!ctx.channelId) throw new Error("Open a channel first.");
                 await jumpToLatest(id, ctx.channelId);
             })
