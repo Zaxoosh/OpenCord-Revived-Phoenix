@@ -136,7 +136,7 @@ internal static class ShellBranding
         return false;
     }
 
-    private static IntPtr FindWindow()
+    internal static IntPtr FindWindow()
     {
         IntPtr window = IntPtr.Zero;
         foreach (Process process in FindPhoenix())
@@ -154,13 +154,17 @@ internal static class ShellBranding
 
     internal static void Launch()
     {
-        if (Bootstrap.NeedPhoenix || Bootstrap.NeedSunbird)
-            throw new IOException("Run the OpenCord Revived installer to restore Discord Phoenix and Sunbird.");
+        if (Bootstrap.NeedPhoenix)
+            throw new IOException("Run the OpenCord Revived installer to restore Discord Phoenix.");
 
         IntPtr window = FindWindow();
         if (window == IntPtr.Zero)
         {
-            using (var sunbird = Process.Start(new ProcessStartInfo(Bootstrap.Sunbird)
+            // Held open until Discord has loaded the runtime, so the checked bytes are the ones that run.
+            // Passing phoenix.dll explicitly makes Sunbird skip its own self-update and download.
+            using (Bootstrap.OpenVerified(Bootstrap.Sunbird, Bootstrap.SunbirdSetup))
+            using (Bootstrap.OpenVerified(Bootstrap.Loader, Bootstrap.SunbirdRuntime))
+            using (var sunbird = Process.Start(new ProcessStartInfo(Bootstrap.Sunbird, "\"" + Bootstrap.Loader + "\"")
             {
                 UseShellExecute = false,
                 CreateNoWindow = true,
@@ -205,5 +209,7 @@ internal static class ShellBranding
 
         if (IsIconic(window)) ShowWindowAsync(window, 9);
         SetForegroundWindow(window);
+        JumpToLatest.Start(window);
+        Updater.Start();
     }
 }
