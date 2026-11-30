@@ -6,6 +6,7 @@
     <a href="https://github.com/Zaxoosh/OpenCord-Revived-Phoenix/stargazers"><img src="https://img.shields.io/github/stars/Zaxoosh/OpenCord-Revived-Phoenix?style=flat&amp;color=ffb07c" alt="GitHub stars"></a>
     <a href="https://github.com/Zaxoosh/OpenCord-Revived-Phoenix/releases"><img src="https://img.shields.io/github/downloads-pre/Zaxoosh/OpenCord-Revived-Phoenix/latest/OpenCord-Revived-Phoenix-Setup-x64.exe?displayAssetName=false&amp;label=latest%20installer%20downloads&amp;color=ff895c" alt="Latest Windows installer downloads"></a>
     <a href="https://github.com/sponsors/Zaxoosh"><img src="https://img.shields.io/badge/Sponsor%20%40Zaxoosh-BD3482?style=flat&amp;logo=githubsponsors&amp;logoColor=white" alt="Sponsor Zaxoosh on GitHub"></a>
+    <a href="https://discord.gg/Bmsp5DG4Fx"><img src="https://img.shields.io/badge/Discord-Join%20the%20testers-5865F2?style=flat&amp;logo=discord&amp;logoColor=white" alt="Join the OpenCord Revived Discord"></a>
   </p>
   <p><strong><a href="https://github.com/Zaxoosh/OpenCord-Revived-Phoenix/releases/download/v0.3.0/OpenCord-Revived-Phoenix-Setup-x64.exe">Download for Windows x64</a></strong> · <a href="https://github.com/Zaxoosh/OpenCord-Revived-Phoenix/releases/tag/v0.3.0">Release notes and checksum</a></p>
 </div>
@@ -50,7 +51,7 @@ Setup uses the current Windows profile and can also refresh or repair an existin
 
 Jump to Latest is inspired by the legacy **JumpTo** plugin, and Pinned Friends by [MathDuck’s PinFriends](https://github.com/MathDuck/PinFriends). Turn any of them off under **User Settings → Sunbird → Plugins**. Sunbird already supplies link-based **FakeNitro** for emoji and stickers and **Desktop Themes** for local themes.
 
-Clear URLs, No Reply Mention, Silent Typing, Message Latency, No Blocked Messages, Member Count, and Platform Indicators already have equivalents in Sunbird’s plugin catalog. We’re porting more of the legacy collection as Phoenix exposes the APIs they need. [Request a plugin port or report a bug](https://github.com/Zaxoosh/OpenCord-Revived-Phoenix/issues).
+Clear URLs, No Reply Mention, Silent Typing, Message Latency, No Blocked Messages, Member Count, and Platform Indicators already have equivalents in Sunbird’s plugin catalog. We’re porting more of the legacy collection as Phoenix exposes the APIs they need. [Request a plugin port or report a bug](https://github.com/Zaxoosh/OpenCord-Revived-Phoenix/issues). You can also [join the OpenCord Revived Discord](https://discord.gg/Bmsp5DG4Fx) to test new builds, get install help, and follow releases.
 
 Existing Electron plugins and settings require individual migration. If you rely on plugins still awaiting a port, [the legacy OpenCord Revived repository](https://github.com/Zaxoosh/OpenCord-Revived) has the Electron edition.
 
