@@ -37,12 +37,13 @@ internal static class Updater
     }
 
     /// Starts the check in its own process so a slow network never holds up the launch.
-    internal static void Start()
+    /// <paramref name="manual"/> is a press of Check for updates, which skips the daily limit.
+    internal static void Start(bool manual = false)
     {
-        if (!File.Exists(Bootstrap.Launcher) || !Due()) return;
+        if (!File.Exists(Bootstrap.Launcher) || (!manual && !Due())) return;
         try
         {
-            using (Process.Start(new ProcessStartInfo(Bootstrap.Launcher, "--check-update")
+            using (Process.Start(new ProcessStartInfo(Bootstrap.Launcher, manual ? "--check-update-now" : "--check-update")
             {
                 UseShellExecute = false,
                 CreateNoWindow = true,
@@ -52,27 +53,40 @@ internal static class Updater
         catch (System.ComponentModel.Win32Exception) { }
     }
 
-    internal static void Run()
+    /// Runs the check. <paramref name="manual"/> is a press of Check for updates in Discord's
+    /// settings: it skips the once-a-day limit and also says when there is nothing new.
+    internal static void Run(bool manual)
     {
         bool owns;
         using (var mutex = new Mutex(true, "Local\\OpenCord.UpdateCheck", out owns))
         {
-            if (!owns || !Due()) return;
+            if (!owns || (!manual && !Due())) return;
+            Application.EnableVisualStyles();
             Release release;
             try
             {
                 File.WriteAllText(Stamp, DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture));
                 using (HttpClient client = MakeClient())
                     release = FindNewer(client, Assembly.GetExecutingAssembly().GetName().Version);
-                if (release == null) return;
             }
-            catch (Exception) { return; } // No network or GitHub is down: try again next launch.
+            catch (Exception)
+            {
+                // No network or GitHub is down: the daily check tries again next launch.
+                if (manual) Show("OpenCord couldn't reach GitHub to check for updates. Check your connection and try again.",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            if (release == null)
+            {
+                if (manual) Show("You have the latest version of OpenCord Revived (" + Current() + ").",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
 
-            Application.EnableVisualStyles();
             string question = String.Format(
                 "OpenCord Revived {0} is available. You have {1}.\n\nDownload and open the new installer now?",
                 release.Tag, Current());
-            if (MessageBox.Show(question, Bootstrap.Title, MessageBoxButtons.YesNo, MessageBoxIcon.Information) != DialogResult.Yes)
+            if (Show(question, MessageBoxButtons.YesNo, MessageBoxIcon.Information) != DialogResult.Yes)
                 return;
 
             try
@@ -83,9 +97,29 @@ internal static class Updater
             }
             catch (Exception error)
             {
-                Setup.ShowError("The update could not be downloaded or verified. " + error.Message +
-                    "\n\nYou can download it from github.com/" + Repository + "/releases.");
+                Show("The update could not be downloaded or verified. " + error.Message +
+                    "\n\nYou can download it from github.com/" + Repository + "/releases.", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+    }
+
+    /// A message box that opens on top of Discord. The check runs in a background process, which
+    /// Windows doesn't let take focus, so without a topmost owner the box would open behind.
+    private static DialogResult Show(string text, MessageBoxButtons buttons, MessageBoxIcon icon)
+    {
+        using (var owner = new Form
+        {
+            TopMost = true,
+            ShowInTaskbar = false,
+            FormBorderStyle = FormBorderStyle.None,
+            StartPosition = FormStartPosition.CenterScreen,
+            Size = new System.Drawing.Size(1, 1),
+            Opacity = 0
+        })
+        {
+            owner.Show();
+            owner.Activate();
+            return MessageBox.Show(owner, text, Bootstrap.Title, buttons, icon);
         }
     }
 
@@ -210,5 +244,63 @@ internal static class Updater
             }
         }
         return destination;
+    }
+}
+
+/// Watches the OpenCord Updates plugin's storage file while Discord is open. Its Check for updates
+/// button writes a new request time there, which starts a manual update check.
+internal sealed class UpdateRequests
+{
+    internal const string Plugin = "opencord-updates";
+    internal static readonly string DefaultFile = Path.Combine(Bootstrap.Local, "DiscordPhoenix", "sunbird", "storage", Plugin + ".json");
+    private readonly string file;
+    private readonly Action request;
+    private DateTime written, nextLook;
+    private string handled;
+
+    internal UpdateRequests(string file, Action request)
+    {
+        this.file = file;
+        this.request = request;
+        written = WrittenAt();
+        handled = ReadRequest();
+    }
+
+    /// Called often from the watcher loop. Looks at the file at most once a second.
+    internal void Poll()
+    {
+        DateTime now = DateTime.UtcNow;
+        if (now < nextLook) return;
+        nextLook = now.AddSeconds(1);
+        DateTime current = WrittenAt();
+        if (current == written) return;
+        written = current;
+        string value = ReadRequest();
+        if (value == null || value == handled) return;
+        handled = value;
+        request();
+    }
+
+    private DateTime WrittenAt()
+    {
+        try { return File.Exists(file) ? File.GetLastWriteTimeUtc(file) : DateTime.MinValue; }
+        catch (IOException) { return DateTime.MinValue; }
+        catch (UnauthorizedAccessException) { return DateTime.MinValue; }
+    }
+
+    private string ReadRequest()
+    {
+        try
+        {
+            if (!File.Exists(file)) return null;
+            var values = new JavaScriptSerializer().DeserializeObject(File.ReadAllText(file)) as Dictionary<string, object>;
+            object value;
+            return values != null && values.TryGetValue("checkRequested", out value) && value != null
+                ? Convert.ToString(value, CultureInfo.InvariantCulture) : null;
+        }
+        catch (IOException) { return null; }
+        catch (UnauthorizedAccessException) { return null; }
+        catch (ArgumentException) { return null; }
+        catch (InvalidOperationException) { return null; }
     }
 }

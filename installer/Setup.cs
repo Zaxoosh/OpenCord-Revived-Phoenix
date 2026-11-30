@@ -16,8 +16,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("OpenCord Revived (Phoenix) Setup")]
 [assembly: AssemblyProduct("OpenCord Revived (Phoenix)")]
 [assembly: AssemblyDescription("All-in-one Windows installer for OpenCord Revived Phoenix")]
-[assembly: AssemblyVersion("0.4.0.0")]
-[assembly: AssemblyFileVersion("0.4.0.0")]
+[assembly: AssemblyVersion("0.4.1.0")]
+[assembly: AssemblyFileVersion("0.4.1.0")]
 
 internal static class Setup
 {
@@ -29,7 +29,7 @@ internal static class Setup
     {
         bool watchLatest = args.Length == 2 && args[0] == "--watch-latest";
         string mode = args.Length == 1 ? args[0] : "";
-        bool checkUpdate = mode == "--check-update";
+        bool checkUpdate = mode == "--check-update" || mode == "--check-update-now";
         bool quiet = watchLatest || checkUpdate || mode == "--quiet" || mode == "--launch-quiet";
         bool launch = mode == "--launch" || mode == "--launch-quiet";
         if (!quiet) Application.EnableVisualStyles();
@@ -52,7 +52,7 @@ internal static class Setup
             }
             if (checkUpdate)
             {
-                Updater.Run();
+                Updater.Run(mode == "--check-update-now");
                 return 0;
             }
             if (launch)
