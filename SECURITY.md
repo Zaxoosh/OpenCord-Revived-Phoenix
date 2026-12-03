@@ -31,7 +31,9 @@ At the time, OpenCord pinned only the Sunbird launcher's SHA-256. The launcher d
 - **v0.3.0** acted on the finding. Setup downloads the Sunbird launcher and `phoenix.dll` itself and checks each against a pinned SHA-256. The launcher checks both again before every launch, starts Sunbird in its fixed-DLL mode, and turns off Sunbird's own auto-update. If a file doesn't match, OpenCord stops and asks you to rerun setup. The pins live in [`installer/Bootstrap.cs`](installer/Bootstrap.cs).
 - **v0.3.0** also added OpenCord's own update check. It only accepts installers from this repository's releases and checks them against the SHA-256 that GitHub lists for the file.
 - A daily GitHub Action watches for new Sunbird and Discord Phoenix builds and opens a pull request with the new hashes, so each upgrade is reviewed before it ships.
-- **v0.4.2** moved the pins to Sunbird `2026.11.30.1711-a501a6b` and Discord Phoenix `g5557ec4`. We read the upstream source changes and tested install and launch on Windows. The VirusTotal and sandbox results above apply to the earlier `23fa1ac` build and have not been repeated for this one.
+- **v0.4.2** moved the pins to Sunbird `2026.11.30.1711-a501a6b` and Discord Phoenix `g5557ec4`.
+- **v0.4.3** moves the pins to Sunbird `2026.12.03.1034-4a903ae` (Sunbird 0.6.6) and Discord Phoenix `gef01fa9`. This Sunbird adds a WebAssembly plugin runtime next to the JavaScript one and splits plugin permissions more finely; older permission names still grant the same access. It can also replace its own runtime from its settings page when it finds a launcher's `version.txt` beside `phoenix.dll`, so OpenCord no longer writes that file and removes it before each launch. That keeps the pinned runtime in place.
+- For each update we read the upstream source changes and tested install and launch on Windows. The VirusTotal and sandbox results above apply to the earlier `23fa1ac` build and have not been repeated for the newer ones.
 
 ## Still open
 
