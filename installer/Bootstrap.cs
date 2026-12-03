@@ -30,7 +30,9 @@ internal static class Bootstrap
         "Discord Phoenix", "DiscordPhoenixSetup.exe",
         "https://dl.redeem.saarland/desktop/gef01fa9/windows-x64-setup.exe",
         "8765fe3c1d44fa799063a2567d0f2209de42be78e48563ac92ed56d8b47ee62b", 224055456);
-    // The Sunbird build reviewed for this release (upstream commit 23fa1ac). OpenCord installs
+    // The Discord Phoenix build that installer provides. Setup reinstalls Phoenix when an older one is found.
+    internal const string PhoenixBuild = "0.1.0.2383";
+    // The Sunbird build reviewed for this release. OpenCord installs
     // these exact files, checks them before every launch, and starts Sunbird in its fixed-DLL
     // mode so Sunbird never swaps in an unreviewed launcher or runtime on its own.
     internal const string SunbirdVersion = "2026.12.03.1034-4a903ae";
@@ -63,7 +65,22 @@ internal static class Bootstrap
         }
     }
 
-    internal static bool NeedPhoenix { get { return !File.Exists(Phoenix); } }
+    internal static bool PhoenixMissing { get { return !File.Exists(Phoenix); } }
+    internal static bool NeedPhoenix { get { return PhoenixMissing || PhoenixOutdated; } }
+
+    internal static bool PhoenixOutdated
+    {
+        get
+        {
+            try
+            {
+                Version installed;
+                string text = FileVersionInfo.GetVersionInfo(Phoenix).FileVersion;
+                return text != null && Version.TryParse(text.Trim(), out installed) && installed < new Version(PhoenixBuild);
+            }
+            catch (IOException) { return false; }
+        }
+    }
     internal static bool NeedSunbird { get { return !IsVerified(Sunbird, SunbirdSetup) || !IsVerified(Loader, SunbirdRuntime); } }
 
     internal static bool IsVerified(string path, Dependency dependency)
@@ -129,7 +146,7 @@ internal static class Bootstrap
             {
                 status("Installing Discord Phoenix", 68);
                 RunSetup(PhoenixSetup, staging);
-                if (NeedPhoenix) throw new IOException("Discord Phoenix setup finished without installing the client.");
+                if (PhoenixMissing) throw new IOException("Discord Phoenix setup finished without installing the client.");
             }
             status(needSunbird ? "Installing Sunbird" : "Checking Sunbird", 80);
             Directory.CreateDirectory(SunbirdHome);

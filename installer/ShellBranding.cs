@@ -154,7 +154,7 @@ internal static class ShellBranding
 
     internal static void Launch()
     {
-        if (Bootstrap.NeedPhoenix)
+        if (Bootstrap.PhoenixMissing)
             throw new IOException("Run the OpenCord Revived installer to restore Discord Phoenix.");
 
         Bootstrap.RemoveSunbirdStamp();
