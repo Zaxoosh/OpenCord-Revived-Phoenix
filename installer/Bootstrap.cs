@@ -135,7 +135,7 @@ internal static class Bootstrap
             Directory.CreateDirectory(SunbirdHome);
             if (needLauncher) PlaceVerified(Path.Combine(staging, SunbirdSetup.Filename), Sunbird);
             if (needRuntime) PlaceVerified(Path.Combine(staging, SunbirdRuntime.Filename), Loader);
-            if (needSunbird) File.WriteAllText(Path.Combine(SunbirdHome, "version.txt"), SunbirdVersion);
+            RemoveSunbirdStamp();
             DisableSunbirdAutoUpdate();
             if (NeedSunbird) throw new IOException("Sunbird could not be installed. Quit Discord Phoenix and run setup again.");
 
@@ -270,6 +270,16 @@ internal static class Bootstrap
 
     /// Sunbird's own shortcuts and sign-in launch fetch the newest launcher and runtime whenever
     /// auto_update is on. Turning it off keeps the reviewed build in place on every launch path.
+    // Sunbird 0.6.2+ treats a version.txt next to phoenix.dll as a launcher install and offers to
+    // replace the DLL from its settings page, which would skip our pinned hashes. Without the file,
+    // its update notice stays informational only.
+    internal static void RemoveSunbirdStamp()
+    {
+        try { File.Delete(Path.Combine(SunbirdHome, "version.txt")); }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+    }
+
     private static void DisableSunbirdAutoUpdate()
     {
         Directory.CreateDirectory(Path.GetDirectoryName(SunbirdConfig));
