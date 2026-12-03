@@ -28,20 +28,22 @@ internal static class Bootstrap
 
     internal static readonly Dependency PhoenixSetup = new Dependency(
         "Discord Phoenix", "DiscordPhoenixSetup.exe",
-        "https://dl.redeem.saarland/desktop/g5557ec4/windows-x64-setup.exe",
-        "ebc2e2960a53f7d33b62fc48ef7faec3507152701d824ac794aadffe109bcc2d", 221448848);
-    // The Sunbird build reviewed for this release (upstream commit 23fa1ac). OpenCord installs
+        "https://dl.redeem.saarland/desktop/gef01fa9/windows-x64-setup.exe",
+        "8765fe3c1d44fa799063a2567d0f2209de42be78e48563ac92ed56d8b47ee62b", 224055456);
+    // The Discord Phoenix build that installer provides. Setup reinstalls Phoenix when an older one is found.
+    internal const string PhoenixBuild = "0.1.0.2383";
+    // The Sunbird build reviewed for this release. OpenCord installs
     // these exact files, checks them before every launch, and starts Sunbird in its fixed-DLL
     // mode so Sunbird never swaps in an unreviewed launcher or runtime on its own.
-    internal const string SunbirdVersion = "2026.11.30.1711-a501a6b";
+    internal const string SunbirdVersion = "2026.12.03.1034-4a903ae";
     internal static readonly Dependency SunbirdSetup = new Dependency(
         "the Sunbird launcher", "sunbird.exe",
         "https://assets.sunbird.tools/plugins/sunbird-windows-x86_64.exe",
-        "e207c29146e7d93dc1a9dac8aa11e1858fb3033b26d52eadf5c73d01b4d7d331", 503808);
+        "05878adcc074413e25e67095bd22adb0b3d07b86cad3125c76d3bb30be7fae7d", 515072);
     internal static readonly Dependency SunbirdRuntime = new Dependency(
         "the Sunbird runtime", "phoenix.dll",
         "https://assets.sunbird.tools/plugins/phoenix-windows-x86_64.dll",
-        "0d53ca2d08f0a13b1b451c230c3ec0ea2e84b5a5df6df710f81b45d97cf683c4", 9795584);
+        "6244b751b8288d239506087cac740baee926d90f9222d8906b95a4f2da751034", 28302848);
     internal static readonly string SunbirdHome = Path.GetDirectoryName(Sunbird);
     internal static readonly string SunbirdConfig = Path.Combine(Local, "DiscordPhoenix", "sunbird", "launcher.conf");
     internal const string RepairMessage =
@@ -63,7 +65,22 @@ internal static class Bootstrap
         }
     }
 
-    internal static bool NeedPhoenix { get { return !File.Exists(Phoenix); } }
+    internal static bool PhoenixMissing { get { return !File.Exists(Phoenix); } }
+    internal static bool NeedPhoenix { get { return PhoenixMissing || PhoenixOutdated; } }
+
+    internal static bool PhoenixOutdated
+    {
+        get
+        {
+            try
+            {
+                Version installed;
+                string text = FileVersionInfo.GetVersionInfo(Phoenix).FileVersion;
+                return text != null && Version.TryParse(text.Trim(), out installed) && installed < new Version(PhoenixBuild);
+            }
+            catch (IOException) { return false; }
+        }
+    }
     internal static bool NeedSunbird { get { return !IsVerified(Sunbird, SunbirdSetup) || !IsVerified(Loader, SunbirdRuntime); } }
 
     internal static bool IsVerified(string path, Dependency dependency)
@@ -129,13 +146,13 @@ internal static class Bootstrap
             {
                 status("Installing Discord Phoenix", 68);
                 RunSetup(PhoenixSetup, staging);
-                if (NeedPhoenix) throw new IOException("Discord Phoenix setup finished without installing the client.");
+                if (PhoenixMissing) throw new IOException("Discord Phoenix setup finished without installing the client.");
             }
             status(needSunbird ? "Installing Sunbird" : "Checking Sunbird", 80);
             Directory.CreateDirectory(SunbirdHome);
             if (needLauncher) PlaceVerified(Path.Combine(staging, SunbirdSetup.Filename), Sunbird);
             if (needRuntime) PlaceVerified(Path.Combine(staging, SunbirdRuntime.Filename), Loader);
-            if (needSunbird) File.WriteAllText(Path.Combine(SunbirdHome, "version.txt"), SunbirdVersion);
+            RemoveSunbirdStamp();
             DisableSunbirdAutoUpdate();
             if (NeedSunbird) throw new IOException("Sunbird could not be installed. Quit Discord Phoenix and run setup again.");
 
@@ -270,6 +287,16 @@ internal static class Bootstrap
 
     /// Sunbird's own shortcuts and sign-in launch fetch the newest launcher and runtime whenever
     /// auto_update is on. Turning it off keeps the reviewed build in place on every launch path.
+    // Sunbird 0.6.2+ treats a version.txt next to phoenix.dll as a launcher install and offers to
+    // replace the DLL from its settings page, which would skip our pinned hashes. Without the file,
+    // its update notice stays informational only.
+    internal static void RemoveSunbirdStamp()
+    {
+        try { File.Delete(Path.Combine(SunbirdHome, "version.txt")); }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+    }
+
     private static void DisableSunbirdAutoUpdate()
     {
         Directory.CreateDirectory(Path.GetDirectoryName(SunbirdConfig));

@@ -117,6 +117,9 @@ def check_phoenix(source, notes):
     source = write_pin(source, "PhoenixSetup", url, digest, len(data))
 
     supported = json.loads(fetch("https://raw.githubusercontent.com/sunbird-tools/sunbird/main/web/discord.json"))
+    build = supported.get("desktop", {}).get("windows")
+    if build:
+        source = re.sub(r'PhoenixBuild = "[^"]+"', 'PhoenixBuild = "' + build + '"', source)
     notes += [
         "### Discord Phoenix",
         "",
@@ -124,7 +127,7 @@ def check_phoenix(source, notes):
         "",
         "- Pinned now: %s (`%s`)" % (pinned_url, pinned_digest),
         "- New: %s (`%s`, %d bytes)" % (url, digest, len(data)),
-        "- Windows build Sunbird lists as supported: `%s`" % supported.get("desktop", {}).get("windows", "unknown"),
+        "- Windows build Sunbird lists as supported: `%s` (set as `PhoenixBuild`; check the installer really provides it)" % (build or "unknown"),
         "",
     ]
     return source, "Discord Phoenix " + url.split("/")[-2]
