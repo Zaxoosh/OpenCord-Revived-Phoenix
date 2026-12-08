@@ -1,7 +1,8 @@
 """Checks the Sunbird and Discord Phoenix builds pinned in installer/Bootstrap.cs.
 
-Sunbird publishes its launcher and runtime in version.json, and sunbird.tools links the
-Discord Phoenix Windows installer it supports, with its SHA-256. When either has changed,
+Sunbird lists its current build and the CRC-32 of each file in version.json. The runtime is
+served from assets.sunbird.tools and, since Sunbird 0.6.8, the Windows launcher from Sunbird's
+GitHub releases. sunbird.tools may also link a Discord Phoenix Windows installer with its SHA-256. When either has changed,
 this downloads the new files, checks them, rewrites the pinned values in Bootstrap.cs,
 writes a pull-request body to the file named by PR_BODY, and prints a short summary
 for the pull-request title. It prints nothing when every pin is current.
@@ -13,14 +14,14 @@ import os
 import re
 import subprocess
 import sys
+import zlib
 
 SITE = "https://assets.sunbird.tools"
 PAGE = "https://sunbird.tools/"
 BOOTSTRAP = os.path.join(os.path.dirname(__file__), "..", "..", "installer", "Bootstrap.cs")
-SUNBIRD_FILES = {
-    "SunbirdSetup": "sunbird-windows-x86_64.exe",
-    "SunbirdRuntime": "phoenix-windows-x86_64.dll",
-}
+RELEASES = "https://github.com/sunbird-tools/sunbird/releases"
+LAUNCHER = "sunbird-windows-x86_64.exe"
+RUNTIME = "phoenix-windows-x86_64.dll"
 MAX_SIZE = 600 * 1024 * 1024
 
 
@@ -66,15 +67,27 @@ def check_sunbird(source, notes):
     if latest == pinned:
         return source, None
 
+    commit = latest.rsplit("-", 1)[-1]
+    release = json.loads(fetch("https://api.github.com/repos/sunbird-tools/sunbird/releases/latest"))
+    tag = release["tag_name"]
+    tagged = json.loads(fetch("https://api.github.com/repos/sunbird-tools/sunbird/commits/" + tag))["sha"]
+    if not tagged.startswith(commit):
+        sys.exit("Sunbird's latest release %s is not build %s yet" % (tag, latest))
+
+    files = [
+        ("SunbirdSetup", RELEASES + "/download/" + tag + "/" + LAUNCHER, manifest["launcher_crcs"][LAUNCHER]),
+        ("SunbirdRuntime", SITE + "/plugins/" + RUNTIME, manifest["loader_crcs"][RUNTIME]),
+    ]
     rows = []
-    for field, asset in SUNBIRD_FILES.items():
-        url = SITE + "/plugins/" + asset
+    for field, url, crc in files:
         data = fetch(url)
         if not data.startswith(b"MZ"):
-            sys.exit(asset + " is not a Windows executable")
+            sys.exit(url + " is not a Windows executable")
+        if zlib.crc32(data) != crc:
+            sys.exit(url + " does not match the CRC-32 in version.json")
         digest = hashlib.sha256(data).hexdigest()
         source = write_pin(source, field, url, digest, len(data))
-        rows.append("| `%s` | %d | `%s` |" % (asset, len(data), digest))
+        rows.append("| `%s` | %d | `%s` |" % (url.rsplit("/", 1)[-1], len(data), digest))
     source = source.replace('SunbirdVersion = "' + pinned + '"', 'SunbirdVersion = "' + latest + '"')
 
     old_commit, new_commit = pinned.rsplit("-", 1)[-1], latest.rsplit("-", 1)[-1]
@@ -97,11 +110,13 @@ def check_phoenix(source, notes):
     page = fetch(PAGE).decode("utf-8", "replace")
     found = re.search(r'(https://dl\.redeem\.saarland/desktop/[A-Za-z0-9]+/windows-x64-setup\.exe)', page)
     if not found:
-        sys.exit("sunbird.tools no longer links a Windows Phoenix installer")
+        # Sunbird 0.7 offers Discord's own Phoenix packages from inside the client instead, so the
+        # pinned installer only bootstraps a fresh install and Sunbird updates it from there.
+        return source, None
     url = found.group(1)
     listed = re.search(r"[0-9a-f]{64}", page[found.end():found.end() + 2000])
     if not listed:
-        sys.exit("sunbird.tools lists no SHA-256 next to the Windows Phoenix installer")
+        return source, None
     listed = listed.group(0)
 
     pinned_url, pinned_digest, _ = read_pin(source, "PhoenixSetup")
