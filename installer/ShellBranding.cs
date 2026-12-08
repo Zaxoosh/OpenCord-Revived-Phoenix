@@ -107,11 +107,12 @@ internal static class ShellBranding
     internal static List<Process> FindPhoenix()
     {
         var matches = new List<Process>();
-        foreach (Process process in Process.GetProcessesByName("Discord"))
+        string phoenix = Bootstrap.Phoenix;
+        foreach (Process process in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(phoenix)))
         {
             try
             {
-                if (String.Equals(process.MainModule.FileName, Bootstrap.Phoenix, StringComparison.OrdinalIgnoreCase))
+                if (String.Equals(process.MainModule.FileName, phoenix, StringComparison.OrdinalIgnoreCase))
                 {
                     matches.Add(process);
                     continue;

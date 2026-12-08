@@ -12,6 +12,7 @@ using System.Net;
 using System.Net.Http;
 using System.Reflection;
 using System.Security.Cryptography;
+using System.Text.RegularExpressions;
 using System.Threading;
 
 internal static class Bootstrap
@@ -19,7 +20,12 @@ internal static class Bootstrap
     internal const string Title = "OpenCord Revived (Phoenix)";
     internal const string BrandResource = "OpenCord.Brand.";
     internal static readonly string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-    internal static readonly string Phoenix = Path.Combine(Local, "DiscordPhoenix", "app", "Discord.exe");
+    internal static readonly string PhoenixApp = Path.Combine(Local, "DiscordPhoenix", "app");
+    // Discord Phoenix's executable. Package 2.0.2 (build 2498) renamed Discord.exe to
+    // DiscordDevelopment.exe, and Sunbird's in-app Discord update deletes the old name, so follow
+    // discord-packaging.json, then the newest of the known names, as Sunbird's launcher does.
+    internal static string Phoenix { get { return FindPhoenixExe() ?? Path.Combine(PhoenixApp, "Discord.exe"); } }
+    private static readonly string[] PhoenixNames = { "Discord.exe", "DiscordDevelopment.exe", "DiscordCanary.exe", "DiscordPTB.exe" };
     internal static readonly string Sunbird = Path.Combine(Local, "Sunbird", "sunbird.exe");
     internal static readonly string Loader = Path.Combine(Local, "Sunbird", "phoenix.dll");
     internal static readonly string InstallDir = Path.Combine(Local, "OpenCordRevivedPhoenix");
@@ -35,15 +41,15 @@ internal static class Bootstrap
     // The Sunbird build reviewed for this release. OpenCord installs
     // these exact files, checks them before every launch, and starts Sunbird in its fixed-DLL
     // mode so Sunbird never swaps in an unreviewed launcher or runtime on its own.
-    internal const string SunbirdVersion = "2026.12.03.1034-4a903ae";
+    internal const string SunbirdVersion = "2026.12.07.1821-8cc24e8";
     internal static readonly Dependency SunbirdSetup = new Dependency(
         "the Sunbird launcher", "sunbird.exe",
-        "https://assets.sunbird.tools/plugins/sunbird-windows-x86_64.exe",
-        "05878adcc074413e25e67095bd22adb0b3d07b86cad3125c76d3bb30be7fae7d", 515072);
+        "https://github.com/sunbird-tools/sunbird/releases/download/v0.7.2/sunbird-windows-x86_64.exe",
+        "3638156695e68734fbe89fd7bd8e87e97410c10b5751b8e69dfc239c560bb8f2", 598016);
     internal static readonly Dependency SunbirdRuntime = new Dependency(
         "the Sunbird runtime", "phoenix.dll",
         "https://assets.sunbird.tools/plugins/phoenix-windows-x86_64.dll",
-        "6244b751b8288d239506087cac740baee926d90f9222d8906b95a4f2da751034", 28302848);
+        "b2f77289a0cecefb5d217dd7154d7113ea2378f5e4a3b941516b07b10686a556", 30738944);
     internal static readonly string SunbirdHome = Path.GetDirectoryName(Sunbird);
     internal static readonly string SunbirdConfig = Path.Combine(Local, "DiscordPhoenix", "sunbird", "launcher.conf");
     internal const string RepairMessage =
@@ -66,6 +72,36 @@ internal static class Bootstrap
     }
 
     internal static bool PhoenixMissing { get { return !File.Exists(Phoenix); } }
+
+    private static string FindPhoenixExe()
+    {
+        try
+        {
+            string packaging = Path.Combine(PhoenixApp, "discord-packaging.json");
+            if (File.Exists(packaging))
+            {
+                Match named = Regex.Match(File.ReadAllText(packaging), @"""runtime_executable""\s*:\s*""([^""\\/]+)""");
+                if (named.Success && Path.GetFileName(named.Groups[1].Value) == named.Groups[1].Value)
+                {
+                    string exe = Path.Combine(PhoenixApp, named.Groups[1].Value);
+                    if (File.Exists(exe)) return exe;
+                }
+            }
+            return PhoenixNames
+                .Select(name => Path.Combine(PhoenixApp, name))
+                .Where(File.Exists)
+                .OrderByDescending(exe => ParseVersion(FileVersionInfo.GetVersionInfo(exe).FileVersion))
+                .FirstOrDefault();
+        }
+        catch (IOException) { return null; }
+        catch (UnauthorizedAccessException) { return null; }
+    }
+
+    private static Version ParseVersion(string text)
+    {
+        Version version;
+        return text != null && Version.TryParse(text.Trim(), out version) ? version : new Version(0, 0);
+    }
     internal static bool NeedPhoenix { get { return PhoenixMissing || PhoenixOutdated; } }
 
     internal static bool PhoenixOutdated
