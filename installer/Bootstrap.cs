@@ -41,15 +41,15 @@ internal static class Bootstrap
     // The Sunbird build reviewed for this release. OpenCord installs
     // these exact files, checks them before every launch, and starts Sunbird in its fixed-DLL
     // mode so Sunbird never swaps in an unreviewed launcher or runtime on its own.
-    internal const string SunbirdVersion = "2026.12.07.1821-8cc24e8";
+    internal const string SunbirdVersion = "2026.12.10.1147-771cf46b9";
     internal static readonly Dependency SunbirdSetup = new Dependency(
         "the Sunbird launcher", "sunbird.exe",
-        "https://github.com/sunbird-tools/sunbird/releases/download/v0.7.2/sunbird-windows-x86_64.exe",
-        "3638156695e68734fbe89fd7bd8e87e97410c10b5751b8e69dfc239c560bb8f2", 598016);
+        "https://github.com/sunbird-tools/sunbird/releases/download/v0.8.1/sunbird-windows-x86_64.exe",
+        "ca852811239398ff91bdd02105076edb3be3719849128ece50d85845be4653e7", 632320);
     internal static readonly Dependency SunbirdRuntime = new Dependency(
         "the Sunbird runtime", "phoenix.dll",
         "https://assets.sunbird.tools/plugins/phoenix-windows-x86_64.dll",
-        "b2f77289a0cecefb5d217dd7154d7113ea2378f5e4a3b941516b07b10686a556", 30738944);
+        "6ffc8dab2108756e94646cc0f3b5e76d1861c781c2d84f4f9d0d119e996b9108", 32792064);
     internal static readonly string SunbirdHome = Path.GetDirectoryName(Sunbird);
     internal static readonly string SunbirdConfig = Path.Combine(Local, "DiscordPhoenix", "sunbird", "launcher.conf");
     internal const string RepairMessage =
@@ -244,14 +244,43 @@ internal static class Bootstrap
         }
     }
 
+    // Each OpenCord release also carries the exact Sunbird files it pins, because Sunbird's site
+    // only serves its newest runtime. Setup tries that copy first and falls back to upstream;
+    // either way the file must match the pinned SHA-256 and size.
+    internal static readonly string ReleaseMirror =
+        "https://github.com/Zaxoosh/OpenCord-Revived-Phoenix/releases/download/v" +
+        Assembly.GetExecutingAssembly().GetName().Version.ToString(3) + "/";
+
     internal static void Download(HttpClient client, Dependency dependency, string staging, Action<int> progress)
     {
         string destination = Path.Combine(staging, dependency.Filename);
+        string[] urls = dependency == PhoenixSetup
+            ? new[] { dependency.Url }
+            : new[] { ReleaseMirror + Path.GetFileName(new Uri(dependency.Url).AbsolutePath), dependency.Url };
+        IOException failure = null;
+        foreach (string url in urls)
+        {
+            try
+            {
+                DownloadFrom(client, dependency, url, destination, progress);
+                return;
+            }
+            catch (IOException error)
+            {
+                failure = error;
+                try { File.Delete(destination); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            }
+        }
+        throw failure;
+    }
+
+    private static void DownloadFrom(HttpClient client, Dependency dependency, string url, string destination, Action<int> progress)
+    {
         using (var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(10)))
         {
             try
             {
-                using (var response = client.GetAsync(dependency.Url, HttpCompletionOption.ResponseHeadersRead, timeout.Token).GetAwaiter().GetResult())
+                using (var response = client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, timeout.Token).GetAwaiter().GetResult())
                 {
                     response.EnsureSuccessStatusCode();
                     if (response.RequestMessage.RequestUri.Scheme != Uri.UriSchemeHttps)
