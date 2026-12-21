@@ -41,15 +41,15 @@ internal static class Bootstrap
     // The Sunbird build reviewed for this release. OpenCord installs
     // these exact files, checks them before every launch, and starts Sunbird in its fixed-DLL
     // mode so Sunbird never swaps in an unreviewed launcher or runtime on its own.
-    internal const string SunbirdVersion = "2026.12.17.1810-f215d3acb";
+    internal const string SunbirdVersion = "2026.12.21.0050-9db86e4db";
     internal static readonly Dependency SunbirdSetup = new Dependency(
         "the Sunbird launcher", "sunbird.exe",
-        "https://github.com/sunbird-tools/sunbird/releases/download/v0.8.5/sunbird-windows-x86_64.exe",
-        "884afd2f4661ae07b09b8ee4a990efb2d4cef805577e1bc7b820ff20b2bdfa5a", 1014784);
+        "https://github.com/sunbird-tools/sunbird/releases/download/v0.8.6/sunbird-windows-x86_64.exe",
+        "55d48a83840184529135a575c81aef7d17edab102af65e535f388d72ed9646dd", 1014784);
     internal static readonly Dependency SunbirdRuntime = new Dependency(
         "the Sunbird runtime", "phoenix.dll",
         "https://assets.sunbird.tools/plugins/phoenix-windows-x86_64.dll",
-        "ea72c3ab3b0de4d472cf3046a6bfd95d0700ee20eb3e5f0d81837051c66fea54", 37497344);
+        "c670247af80942e53e0d0beb627aa1ba9229358abbc789af8fed50b3109caede", 38967808);
     internal static readonly string SunbirdHome = Path.GetDirectoryName(Sunbird);
     internal static readonly string SunbirdConfig = Path.Combine(Local, "DiscordPhoenix", "sunbird", "launcher.conf");
     internal const string RepairMessage =
