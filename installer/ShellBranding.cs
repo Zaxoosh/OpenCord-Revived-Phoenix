@@ -158,10 +158,11 @@ internal static class ShellBranding
         if (Bootstrap.PhoenixMissing)
             throw new IOException("Run the OpenCord Revived installer to restore Discord Phoenix.");
 
-        Bootstrap.RemoveSunbirdStamp();
         IntPtr window = FindWindow();
         if (window == IntPtr.Zero)
         {
+            Bootstrap.RestoreSunbird();
+            Bootstrap.RemoveSunbirdStamp();
             // Held open until Discord has loaded the runtime, so the checked bytes are the ones that run.
             // Passing phoenix.dll explicitly makes Sunbird skip its own self-update and download.
             using (Bootstrap.OpenVerified(Bootstrap.Sunbird, Bootstrap.SunbirdSetup))

@@ -41,15 +41,15 @@ internal static class Bootstrap
     // The Sunbird build reviewed for this release. OpenCord installs
     // these exact files, checks them before every launch, and starts Sunbird in its fixed-DLL
     // mode so Sunbird never swaps in an unreviewed launcher or runtime on its own.
-    internal const string SunbirdVersion = "2026.12.21.2130-8e0c24c29";
+    internal const string SunbirdVersion = "2026.12.26.0103-836e0fd0b";
     internal static readonly Dependency SunbirdSetup = new Dependency(
         "the Sunbird launcher", "sunbird.exe",
-        "https://github.com/sunbird-tools/sunbird/releases/download/v0.8.7/sunbird-windows-x86_64.exe",
-        "1f012c6ac2d8e68f50eb3e2af623d8de65f28d659b06eaa5e26bfd44591a0294", 1030144);
+        "https://github.com/sunbird-tools/sunbird/releases/download/v0.8.8/sunbird-windows-x86_64.exe",
+        "8cff96a527457e6e8991b84f7a855609c500b41925d34441c8bd53f466b643db", 1073664);
     internal static readonly Dependency SunbirdRuntime = new Dependency(
         "the Sunbird runtime", "phoenix.dll",
         "https://assets.sunbird.tools/plugins/phoenix-windows-x86_64.dll",
-        "8a312e7f97193d6b04be91e024d74a28023fb567a95ac9260ff6708258213a74", 39544832);
+        "6155867c5ddd198aec11211659deee2462ca6c9f31537f9937a289a930dd1d42", 41086464);
     internal static readonly string SunbirdHome = Path.GetDirectoryName(Sunbird);
     internal static readonly string SunbirdConfig = Path.Combine(Local, "DiscordPhoenix", "sunbird", "launcher.conf");
     internal const string RepairMessage =
@@ -188,9 +188,11 @@ internal static class Bootstrap
             Directory.CreateDirectory(SunbirdHome);
             if (needLauncher) PlaceVerified(Path.Combine(staging, SunbirdSetup.Filename), Sunbird);
             if (needRuntime) PlaceVerified(Path.Combine(staging, SunbirdRuntime.Filename), Loader);
-            RemoveSunbirdStamp();
             DisableSunbirdAutoUpdate();
             if (NeedSunbird) throw new IOException("Sunbird could not be installed. Quit Discord Phoenix and run setup again.");
+            WriteSunbirdStamp();
+            CachePinned(Sunbird, SunbirdSetup);
+            CachePinned(Loader, SunbirdRuntime);
 
             status("Installing OpenCord plugins and shortcut", 92);
             int count = InstallPlugins(Path.Combine(Local, "DiscordPhoenix", "sunbird", "plugins"));
@@ -241,6 +243,54 @@ internal static class Bootstrap
                 catch (IOException) { }
                 catch (UnauthorizedAccessException) { }
             }
+        }
+    }
+
+    // A copy of the pinned files stays beside the launcher, so a replaced file can be put back
+    // without a download, even after Sunbird's site has moved to a newer build.
+    private static string Cached(Dependency dependency)
+    {
+        return Path.Combine(InstallDir, "pinned", dependency.Filename);
+    }
+
+    private static void CachePinned(string installed, Dependency dependency)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(Cached(dependency)));
+        if (!IsVerified(Cached(dependency), dependency)) File.Copy(installed, Cached(dependency), true);
+    }
+
+    /// Puts the pinned launcher and runtime back if something replaced them. A file that can't be
+    /// restored is left alone, and the check before launch then refuses to run it.
+    internal static void RestoreSunbird()
+    {
+        Restore(Sunbird, SunbirdSetup);
+        Restore(Loader, SunbirdRuntime);
+    }
+
+    private static void Restore(string installed, Dependency dependency)
+    {
+        if (IsVerified(installed, dependency)) return;
+        string staging = Path.Combine(Path.GetTempPath(), "OpenCordPhoenix-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            string source = Cached(dependency);
+            if (!IsVerified(source, dependency))
+            {
+                Directory.CreateDirectory(staging);
+                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                using (var client = new HttpClient()) Download(client, dependency, staging, value => { });
+                source = Path.Combine(staging, dependency.Filename);
+            }
+            Directory.CreateDirectory(SunbirdHome);
+            PlaceVerified(source, installed);
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+        finally
+        {
+            try { if (Directory.Exists(staging)) Directory.Delete(staging, true); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
         }
     }
 
@@ -352,9 +402,19 @@ internal static class Bootstrap
 
     /// Sunbird's own shortcuts and sign-in launch fetch the newest launcher and runtime whenever
     /// auto_update is on. Turning it off keeps the reviewed build in place on every launch path.
-    // Sunbird 0.6.2+ treats a version.txt next to phoenix.dll as a launcher install and offers to
-    // replace the DLL from its settings page, which would skip our pinned hashes. Without the file,
-    // its update notice stays informational only.
+    // Sunbird reads version.txt next to phoenix.dll in two places. A running Discord that finds it
+    // offers to replace the DLL from its settings page, so OpenCord removes it before starting.
+    // sunbird.exe started on its own (a discord:// link, the Discord Phoenix shortcut) replaces the
+    // DLL when the file is missing, even with auto_update off, so OpenCord writes it back once
+    // Discord has started.
+    internal static void WriteSunbirdStamp()
+    {
+        if (!IsVerified(Loader, SunbirdRuntime)) return;
+        try { File.WriteAllText(Path.Combine(SunbirdHome, "version.txt"), SunbirdVersion); }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+    }
+
     internal static void RemoveSunbirdStamp()
     {
         try { File.Delete(Path.Combine(SunbirdHome, "version.txt")); }
