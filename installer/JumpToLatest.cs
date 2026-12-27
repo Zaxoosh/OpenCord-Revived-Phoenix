@@ -72,8 +72,15 @@ internal static class JumpToLatest
         {
             if (IsEnabled(UpdateRequests.Plugin)) Updater.Start(manual: true);
         });
+        // By now the runtime has read its version stamp, so putting it back changes nothing in this run.
+        DateTime stampAt = DateTime.UtcNow.AddSeconds(30);
         while (IsWindow(window))
         {
+            if (DateTime.UtcNow >= stampAt)
+            {
+                Bootstrap.WriteSunbirdStamp();
+                stampAt = DateTime.MaxValue;
+            }
             bool foreground = GetForegroundWindow() == window;
             screenShare.Poll(foreground);
             updateRequests.Poll();
@@ -93,6 +100,7 @@ internal static class JumpToLatest
             }
             Thread.Sleep(180);
         }
+        Bootstrap.WriteSunbirdStamp();
     }
 
     private static string ReadChannelTitle(IntPtr window, StringBuilder buffer)
